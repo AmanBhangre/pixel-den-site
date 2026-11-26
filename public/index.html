@@ -1,0 +1,633 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pixel Den Mandla · PS5 &amp; PC gaming by the hour</title>
+<meta name="description" content="Three PS5 stations and an RTX gaming PC at Bineka Tiraha, Dindori Road, Mandla. Hourly slots from ₹50, open 12 noon to 9 PM. Book a slot on WhatsApp.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Cpath d=%27M12 2 21 7v10l-9 5-9-5V7z%27 fill=%27%2307090e%27 stroke=%27%2300f0ff%27 stroke-width=%272%27/%3E%3Cpath d=%27M12 7l4.5 2.5v5L12 17l-4.5-2.5v-5z%27 fill=%27%23ff2d8f%27/%3E%3C/svg%3E">
+<meta name="theme-color" content="#07090e">
+<style>/* the reset Claude's artifact wrapper used to supply */ body{margin:0} img{max-width:100%} [hidden]{display:none!important}</style>
+<meta name="description" content="Three PS5 stations and an RTX gaming PC at Bineka Tiraha, Dindori Road, Mandla. Hourly slots from ₹50, open 12 noon to 9 PM. Book a slot on WhatsApp.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* Layout: one dark den, one 1200px column; every section sized to its content.
+   The brand is the client's own: near-black ground, cyan for action, pink for heat. Single dark look by choice. */
+:root {
+  color-scheme: dark;
+  --bg: #07090e;          /* the room with the lights off */
+  --panel: #0d111a;       /* a station's desk */
+  --panel-2: #131926;
+  --line: #1e293b;
+  --ink: #f1f5f9;
+  --muted: #94a3b8;
+  --cyan: #00f0ff;        /* action: buttons, free slots, focus */
+  --cyan-ink: #04131a;
+  --pink: #ff2d8f;        /* heat: your pick, price tags */
+  --green: #34d399;
+  --font-display: "Space Grotesk", "Arial Narrow", system-ui, sans-serif;
+  --font-text: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --gutter-l: max(16px, env(safe-area-inset-left, 0px));
+  --gutter-r: max(16px, env(safe-area-inset-right, 0px));
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; animation: none !important; } }
+body { background: var(--bg); color: var(--ink); font: 400 16px/1.6 var(--font-text); -webkit-font-smoothing: antialiased; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
+.wrap { max-width: 1232px; margin: 0 auto; padding-left: var(--gutter-l); padding-right: var(--gutter-r); }
+.label { font: 500 12px/1.2 var(--font-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+h1, h2, h3 { font-family: var(--font-display); font-weight: 700; margin: 0; text-wrap: balance; letter-spacing: -0.02em; }
+h2 { font-size: clamp(32px, 4.4vw, 52px); line-height: 1.02; text-transform: uppercase; }
+h2 em { font-style: normal; color: var(--cyan); }
+p { margin: 0; }
+.section { padding-block: clamp(64px, 9vw, 112px); border-top: 1px solid var(--line); }
+.section-head { display: flex; justify-content: space-between; align-items: end; gap: 16px 32px; flex-wrap: wrap; margin-bottom: 40px; }
+.section-head p { color: var(--muted); max-width: 46ch; }
+.section-head .label { margin-bottom: 14px; display: block; color: var(--cyan); }
+
+/* buttons: one shape, cut corner like a HUD tab */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 0 22px; border: 1px solid transparent;
+  font: 600 13px/1 var(--font-mono); letter-spacing: .1em; text-transform: uppercase; text-decoration: none; cursor: pointer;
+  clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px)); transition: transform .15s, background .15s, box-shadow .15s; }
+.btn--primary { background: var(--cyan); color: var(--cyan-ink); }
+.btn--primary:hover { transform: translateY(-1px); background: #5ff6ff; }
+.btn--primary:active { transform: translateY(1px); }
+.btn--ghost { background: var(--panel-2); color: var(--ink); border-color: var(--line); }
+.btn--ghost:hover { border-color: var(--cyan); }
+.btn svg { width: 14px; height: 14px; }
+
+/* nav */
+.nav { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: rgb(7 9 14 / .92); border-bottom: 1px solid var(--line); backdrop-filter: blur(8px); }
+.nav__bar { display: flex; align-items: center; gap: 24px; min-height: 64px; }
+.logo { display: inline-flex; align-items: center; gap: 10px; font: 700 18px/1 var(--font-display); letter-spacing: .06em; text-decoration: none; }
+.logo b { color: var(--cyan); font-weight: 700; }
+.logo__mark { width: 22px; height: 22px; }
+.nav__links { display: flex; gap: 28px; margin-left: auto; }
+.nav__links a { font: 500 12px/1 var(--font-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); text-decoration: none; padding: 8px 0; }
+.nav__links a:hover { color: var(--ink); }
+.nav .btn { min-height: 40px; padding: 0 16px; }
+@media (max-width: 860px) { .nav__links { display: none; } .nav .btn { margin-left: auto; } }
+
+/* hero: the name lit up, and the next free hour on every station beside it */
+.hero { padding-block: clamp(48px, 8vw, 96px) clamp(48px, 7vw, 88px); background: radial-gradient(60% 80% at 10% 20%, rgb(0 240 255 / .10), transparent 60%), radial-gradient(50% 70% at 95% 90%, rgb(255 45 143 / .12), transparent 60%); }
+.hero__grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 48px; align-items: center; }
+@media (max-width: 960px) { .hero__grid { grid-template-columns: 1fr; } }
+.status { display: inline-flex; align-items: center; gap: 10px; padding: 8px 14px; border: 1px solid rgb(0 240 255 / .35); border-radius: 999px; background: rgb(0 240 255 / .06);
+  font: 500 12px/1.2 var(--font-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--cyan); }
+.status i { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 10px var(--green); }
+.status.is-closed { color: var(--muted); border-color: var(--line); background: transparent; }
+.status.is-closed i { background: var(--muted); box-shadow: none; }
+.hero h1 { margin-top: 28px; font-size: clamp(64px, 11vw, 132px); line-height: .9; text-transform: uppercase; letter-spacing: -0.03em; }
+.hero h1 .lit { color: var(--cyan); text-shadow: 0 0 24px rgb(0 240 255 / .55), 0 0 2px rgb(0 240 255 / .9); }
+.hero h1 .outline { display: block; color: transparent; -webkit-text-stroke: 2px var(--cyan); text-shadow: none; }
+.hero__lead { margin-top: 24px; font-size: 18px; max-width: 34em; color: #cbd5e1; }
+.hero__lead b { color: var(--ink); font-weight: 600; }
+.btn-row { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 32px; }
+.facts { display: flex; flex-wrap: wrap; gap: 10px 28px; margin: 32px 0 0; padding: 0; list-style: none; font: 500 12px/1.4 var(--font-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.facts b { color: var(--ink); font-weight: 500; }
+
+.next { background: var(--panel); border: 1px solid var(--line); padding: 24px; position: relative; }
+.next::before { content: ""; position: absolute; inset: -1px; border: 1px solid transparent; background: linear-gradient(135deg, var(--cyan), transparent 40%, transparent 60%, var(--pink)) border-box;
+  -webkit-mask: linear-gradient(#000 0 0) padding-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; pointer-events: none; }
+.next__head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 12px; }
+.next__head h3 { font-size: 20px; text-transform: uppercase; }
+.next ul { margin: 0; padding: 0; list-style: none; }
+.next li + li { border-top: 1px solid var(--line); }
+.next a { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 16px; align-items: center; min-height: 60px; text-decoration: none; }
+.next a:hover .next__time { color: var(--cyan); }
+.next__name { font-weight: 600; }
+.next__name small { display: block; color: var(--muted); font-weight: 400; font-size: 13px; }
+.next__time { font: 500 15px/1 var(--font-mono); font-variant-numeric: tabular-nums; }
+.next__go { color: var(--cyan); font: 500 12px/1 var(--font-mono); letter-spacing: .1em; text-transform: uppercase; }
+.next__none { color: var(--muted); }
+.next__foot { margin-top: 12px; color: var(--muted); font-size: 14px; }
+
+.ticker { border-block: 1px solid var(--line); background: var(--panel); overflow: hidden; }
+.ticker ul { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px 32px; margin: 0; padding: 14px var(--gutter-r) 14px var(--gutter-l); list-style: none; font: 500 12px/1.4 var(--font-mono); letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+.ticker li::before { content: "◆"; color: var(--cyan); margin-right: 12px; font-size: 9px; vertical-align: 1px; }
+
+/* stations */
+.stations { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 24px; }
+@media (max-width: 960px) { .stations { grid-template-columns: 1fr; } }
+.card { background: var(--panel); border: 1px solid var(--line); }
+.ps5 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+@media (max-width: 640px) { .ps5 { grid-template-columns: 1fr; } }
+.ps5__photo { margin: 0; position: relative; min-height: 320px; overflow: hidden; }
+.ps5__photo img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .4s; }
+@media (min-width: 641px) { .ps5__photo img { position: absolute; inset: 0; } }
+.ps5:hover .ps5__photo img { transform: scale(1.03); }
+@media (max-width: 640px) { .ps5__photo { min-height: 0; } .ps5__photo img { height: auto; aspect-ratio: 4 / 3; } }
+.card__body { padding: 28px; display: grid; gap: 20px; align-content: start; }
+.card h3 { font-size: 28px; text-transform: uppercase; line-height: 1; }
+.card h3 small { display: block; margin-top: 8px; font: 500 12px/1.2 var(--font-mono); letter-spacing: .14em; color: var(--pink); }
+.card p { color: #cbd5e1; }
+.prices { margin: 0; padding: 0; list-style: none; font-variant-numeric: tabular-nums; }
+.prices li { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding-block: 12px; border-top: 1px solid var(--line); }
+.prices li span:first-child small { display: block; color: var(--muted); font-size: 13px; }
+.prices b { font: 700 22px/1 var(--font-display); }
+.prices b small { font: 400 13px var(--font-text); color: var(--muted); }
+.specs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.specs li { padding: 6px 10px; border: 1px solid var(--line); font: 500 11px/1.2 var(--font-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.card .btn { justify-self: start; }
+
+/* booking */
+.days { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 20px; padding: 0; list-style: none; }
+.day { min-height: 48px; min-width: 84px; padding: 6px 14px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); text-align: left; cursor: pointer;
+  font: 600 14px/1.2 var(--font-text); display: grid; }
+.day small { font: 500 11px/1.2 var(--font-mono); letter-spacing: .08em; color: var(--muted); text-transform: uppercase; }
+.day:hover { border-color: var(--cyan); }
+.day[aria-pressed="true"] { border-color: var(--cyan); background: rgb(0 240 255 / .1); box-shadow: inset 0 -2px 0 var(--cyan); }
+.board-wrap { background: var(--panel); border: 1px solid var(--line); padding: 8px 16px 12px; }
+.board { border-collapse: collapse; width: 100%; table-layout: fixed; font-variant-numeric: tabular-nums; }
+.board th, .board td { padding: 0; }
+.board thead th { font: 500 11px/1.2 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); text-align: center; padding: 12px 2px; }
+.board thead th:first-child { text-align: left; }
+.board tbody tr + tr th, .board tbody tr + tr td { border-top: 1px solid var(--line); }
+.board tbody th { text-align: left; width: 168px; padding: 8px 12px 8px 0; font: 600 15px/1.2 var(--font-text); }
+.board tbody th small { display: block; color: var(--muted); font-weight: 400; font-size: 12px; margin-top: 2px; }
+.slot { display: block; width: calc(100% - 6px); margin: 6px auto; min-height: 44px; border: 1px solid rgb(0 240 255 / .28); background: rgb(0 240 255 / .06); color: var(--cyan);
+  font: 500 11px/1 var(--font-mono); letter-spacing: .06em; text-transform: uppercase; cursor: pointer; transition: background .15s, border-color .15s; }
+.slot:hover { background: rgb(0 240 255 / .16); border-color: var(--cyan); }
+.slot[data-state="taken"] { border-color: var(--line); background: repeating-linear-gradient(135deg, var(--panel-2) 0 6px, #1a2233 6px 8px); color: var(--muted); cursor: not-allowed; }
+.slot[data-state="past"] { border-color: transparent; background: transparent; color: #3b475a; cursor: not-allowed; }
+.slot[data-state="picked"] { border-color: var(--pink); background: rgb(255 45 143 / .18); color: #ffd1e6; box-shadow: 0 0 14px rgb(255 45 143 / .35); }
+.owner .slot[data-state="taken"] { cursor: pointer; }
+.board--down tbody th { width: 64px; font-size: 13px; }
+.board--down thead th:first-child { width: 64px; }
+.legend { display: flex; gap: 20px; flex-wrap: wrap; margin-top: 14px; color: var(--muted); font-size: 13px; }
+.legend i { display: inline-block; width: 14px; height: 14px; margin-right: 8px; vertical-align: -2px; border: 1px solid; }
+.legend .l-free { border-color: rgb(0 240 255 / .5); background: rgb(0 240 255 / .1); }
+.legend .l-taken { border-color: var(--line); background: repeating-linear-gradient(135deg, var(--panel-2) 0 3px, #1a2233 3px 4px); }
+.legend .l-picked { border-color: var(--pink); background: rgb(255 45 143 / .3); }
+.owner-bar { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; margin-top: 16px; color: var(--muted); font-size: 14px; }
+
+.book-grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 24px; margin-top: 24px; }
+@media (max-width: 960px) { .book-grid { grid-template-columns: 1fr; } }
+.form { background: var(--panel); border: 1px solid var(--line); padding: 28px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 16px; }
+@media (max-width: 520px) { .form { grid-template-columns: 1fr; padding: 20px; } }
+.field { display: grid; gap: 8px; }
+.field--full { grid-column: 1 / -1; }
+.field label { font: 500 11px/1.2 var(--font-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.field input, .field select { width: 100%; min-height: 48px; padding: 0 14px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font: 400 16px/1.2 var(--font-text); border-radius: 0; }
+.field select { appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+  background-position: calc(100% - 20px) 21px, calc(100% - 15px) 21px; background-size: 5px 5px; background-repeat: no-repeat; padding-right: 36px; }
+.field input:focus, .field select:focus { border-color: var(--cyan); outline: none; box-shadow: 0 0 0 1px var(--cyan); }
+.field select:disabled { opacity: .5; }
+.field [aria-invalid="true"] { border-color: #ff5d73; }
+.err { color: #ff8a9a; font-size: 13px; }
+.err[hidden] { display: none; }
+
+.bill { background: var(--panel-2); border: 1px solid var(--line); padding: 28px; display: grid; gap: 18px; align-content: start; }
+.bill__row { display: flex; justify-content: space-between; gap: 12px; color: var(--muted); font-size: 15px; }
+.bill__row span:last-child { color: var(--ink); text-align: right; }
+.bill__total { display: flex; justify-content: space-between; align-items: baseline; border-top: 1px solid var(--line); padding-top: 18px; }
+.bill__total b { font: 700 40px/1 var(--font-display); color: var(--pink); font-variant-numeric: tabular-nums; }
+.bill .btn { width: 100%; }
+.wa-note { color: var(--muted); font-size: 14px; }
+.wa-note strong { color: var(--ink); font-weight: 500; }
+.status-line { color: var(--green); font-size: 14px; min-height: 1.4em; }
+.copy { background: none; border: 0; color: var(--cyan); font: 500 12px/1 var(--font-mono); letter-spacing: .1em; text-transform: uppercase; cursor: pointer; padding: 6px 0; min-height: 32px; }
+
+/* games: the shelf as type, no borrowed box art */
+.games { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
+@media (max-width: 960px) { .games { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 420px) { .games { grid-template-columns: 1fr; } }
+.game { background: var(--panel); border: 1px solid var(--line); padding: 22px; min-height: 150px; display: grid; align-content: space-between; gap: 18px; transition: border-color .15s, transform .15s; }
+.game:hover { border-color: var(--cyan); transform: translateY(-2px); }
+.game h3 { font-size: 22px; line-height: 1.05; text-transform: uppercase; }
+.game p { display: flex; justify-content: space-between; gap: 8px; font: 500 11px/1.3 var(--font-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.game p span:first-child { color: var(--pink); }
+.game--soon { border-style: dashed; background: transparent; }
+.game--soon p span:first-child { color: var(--cyan); }
+
+/* visit */
+.visit { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+@media (max-width: 860px) { .visit { grid-template-columns: 1fr; } }
+.visit .card { padding: 28px; display: grid; gap: 14px; align-content: start; }
+.visit address { font-style: normal; font: 700 24px/1.2 var(--font-display); }
+.visit dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 8px 20px; font-variant-numeric: tabular-nums; }
+.visit dd { margin: 0; text-align: right; }
+.visit ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+.visit ul li { display: flex; gap: 10px; }
+.visit ul li::before { content: "◆"; color: var(--cyan); font-size: 9px; padding-top: 7px; }
+.phone { font: 500 20px/1.2 var(--font-mono); font-variant-numeric: tabular-nums; user-select: all; }
+
+.footer { border-top: 1px solid var(--line); padding-block: 48px calc(48px + env(safe-area-inset-bottom, 0px)); }
+.footer__grid { display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap; align-items: end; }
+.footer__big { font: 700 clamp(56px, 12vw, 160px)/.85 var(--font-display); text-transform: uppercase; letter-spacing: -0.04em; color: transparent; -webkit-text-stroke: 1.5px #2a3a52; margin-top: 32px; user-select: none; }
+.footer p { color: var(--muted); font-size: 14px; }
+
+/* the phone's booking bar */
+.bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; display: none; padding: 10px var(--gutter-r) calc(10px + env(safe-area-inset-bottom, 0px)) var(--gutter-l); background: rgb(7 9 14 / .96); border-top: 1px solid var(--line); }
+.bar .btn { width: 100%; }
+@media (max-width: 640px) { .bar.is-on { display: block; } .footer { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); } }
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap nav__bar">
+    <a class="logo" href="#top" aria-label="Pixel Den, back to top">
+      <svg class="logo__mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 21 7v10l-9 5-9-5V7z" fill="none" stroke="#00f0ff" stroke-width="2"/><path d="M12 7l4.5 2.5v5L12 17l-4.5-2.5v-5z" fill="#ff2d8f"/></svg>
+      <span>PIXEL<b>DEN</b></span>
+    </a>
+    <nav class="nav__links" aria-label="Main">
+      <a href="#stations">Stations</a><a href="#book">Book</a><a href="#games">Games</a><a href="#visit">Visit</a>
+    </nav>
+    <a class="btn btn--primary" href="#book">Book now</a>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero" aria-labelledby="hero-h">
+    <div class="wrap hero__grid">
+      <div>
+        <p class="status" id="status"><i></i><span id="status-text">Open daily · 12 noon – 9 PM · AC</span></p>
+        <h1 id="hero-h"><span class="lit">Pixel</span><span class="outline">Den.</span></h1>
+        <p class="hero__lead"><b>Three PS5 stations and an RTX gaming PC</b> in an air-conditioned den on Dindori Road, Mandla. Hourly slots from ₹50. Pick your hour, book it on WhatsApp, pay at the counter.</p>
+        <div class="btn-row">
+          <a class="btn btn--primary" href="#book">Book a slot · from ₹50<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1 6h8M5.5 2.5 9 6l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></a>
+          <a class="btn btn--ghost" href="#games">See the games</a>
+        </div>
+        <ul class="facts"><li><b>3×</b> PS5</li><li><b>1×</b> RTX PC</li><li><b>7+</b> games</li><li><b>12–9</b> daily</li></ul>
+      </div>
+      <aside class="next" aria-labelledby="next-h">
+        <div class="next__head"><h3 id="next-h">Next free slot</h3><span class="label" id="next-day">Today</span></div>
+        <ul id="next-list"></ul>
+        <p class="next__foot">Tap a station to grab that hour.</p>
+      </aside>
+    </div>
+  </section>
+
+  <div class="ticker" aria-hidden="true"><ul><li>3× PlayStation 5</li><li>RTX gaming PC</li><li>Air-conditioned den</li><li>GTA 5 · Tekken 8 · FIFA 2K27</li><li>Bineka Tiraha, Mandla</li></ul></div>
+
+  <section class="section" id="stations" aria-labelledby="stations-h">
+    <div class="wrap">
+      <div class="section-head">
+        <div><span class="label">Battle stations</span><h2 id="stations-h">Pick your <em>station</em></h2></div>
+        <p>Every PS5 has a 4K TV and DualSense controllers. The more players on one PS5, the less each of you pays.</p>
+      </div>
+      <div class="stations">
+        <article class="card ps5">
+          <figure class="ps5__photo"><img src="img/ps5-room.webp" width="900" height="1200" alt="The Pixel Den PS5 room: two screens under rainbow LED strip lights" loading="lazy" decoding="async"></figure>
+          <div class="card__body">
+            <h3>PlayStation 5<small>Stations 1, 2 and 3</small></h3>
+            <ul class="prices">
+              <li><span>1 player</span><b>₹50<small>/hr</small></b></li>
+              <li><span>2 players<small>₹40 each</small></span><b>₹80<small>/hr</small></b></li>
+              <li><span>3 players<small>about ₹33 each</small></span><b>₹100<small>/hr</small></b></li>
+              <li><span>GTA 6<small>1 / 2 / 3 players</small></span><b>₹80 / ₹130 / ₹160<small>/hr</small></b></li>
+            </ul>
+            <a class="btn btn--ghost" href="#book" data-pick="ps5-1">Book a PS5</a>
+          </div>
+        </article>
+        <article class="card">
+          <div class="card__body">
+            <h3>RTX gaming PC<small>One rig · solo</small></h3>
+            <p>RTX-powered tower, 165 Hz monitor, mechanical keyboard and a light mouse. The installed library is ready, or log in to your own account.</p>
+            <ul class="specs"><li>RTX graphics</li><li>165 Hz</li><li>Mechanical keys</li></ul>
+            <ul class="prices"><li><span>1 player</span><b>₹50<small>/hr</small></b></li></ul>
+            <a class="btn btn--ghost" href="#book" data-pick="pc">Book the PC</a>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="book" aria-labelledby="book-h">
+    <div class="wrap">
+      <div class="section-head">
+        <div><span class="label">Live board</span><h2 id="book-h">Book your <em>hour</em></h2></div>
+        <p>Tap a free hour. Your booking opens in WhatsApp, ready to send. We reply to confirm. No online payment.</p>
+      </div>
+
+      <ul class="days" id="days" aria-label="Day"></ul>
+      <div class="board-wrap">
+        <table class="board" id="board" aria-describedby="legend">
+          <thead><tr></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="legend" id="legend"><span><i class="l-free"></i>Free</span><span><i class="l-taken"></i>Booked</span><span><i class="l-picked"></i>Your pick</span></p>
+
+      <div class="book-grid">
+        <form class="form" id="book-form" novalidate>
+          <div class="field"><label for="f-station">Station</label><select id="f-station"></select></div>
+          <div class="field"><label for="f-players">Players</label><select id="f-players"><option value="1">1 player</option><option value="2">2 players</option><option value="3">3 players</option></select></div>
+          <div class="field"><label for="f-start">Start</label><select id="f-start"></select></div>
+          <div class="field"><label for="f-hours">Duration</label><select id="f-hours"><option value="1">1 hour</option><option value="2">2 hours</option><option value="3">3 hours</option></select></div>
+          <div class="field"><label for="f-name">Your name</label><input id="f-name" type="text" autocomplete="name" placeholder="Gamer tag works" aria-describedby="f-name-err"><p class="err" id="f-name-err" hidden>Write the name the booking is under.</p></div>
+          <div class="field"><label for="f-phone">Mobile</label><input id="f-phone" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="11" placeholder="98765 43210" aria-describedby="f-phone-err"><p class="err" id="f-phone-err" hidden>Write a 10-digit mobile number.</p></div>
+          <div class="field field--full"><label for="f-game">Game (optional)</label><select id="f-game"><option value="">Decide at the den</option><option>GTA 5</option><option>FIFA 2K27</option><option>Tekken 8</option><option>Mortal Kombat</option><option>WWE 2K</option><option>It Takes Two</option><option>A Way Out</option><option>GTA 6</option></select></div>
+        </form>
+        <div class="bill" aria-live="polite">
+          <span class="label">Your booking</span>
+          <div class="bill__row"><span>Station</span><span id="b-station">PS5 Station 1</span></div>
+          <div class="bill__row"><span>When</span><span id="b-when">Pick an hour</span></div>
+          <div class="bill__row"><span>Rate</span><span id="b-rate">₹50 / hr</span></div>
+          <div class="bill__total"><span class="label">Pay at the den</span><b id="b-total">₹50</b></div>
+          <p class="err" id="slot-err" hidden></p>
+          <a class="btn btn--primary" id="wa-link" href="https://wa.me/918305365470">Book on WhatsApp</a>
+          <p class="status-line" role="status" id="book-status"></p>
+          <p class="wa-note">No WhatsApp? Call or message <strong class="phone" id="wa-num">83053 65470</strong> <button class="copy" type="button" data-copy="8305365470">Copy</button></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="games" aria-labelledby="games-h">
+    <div class="wrap">
+      <div class="section-head">
+        <div><span class="label">Game library</span><h2 id="games-h">On the <em>shelf</em></h2></div>
+        <p>Ask at the counter for anything not listed. Bring your squad for the co-op ones.</p>
+      </div>
+      <ul class="games">
+        <li class="game"><h3>GTA 5</h3><p><span>Open world</span><span>1–2 players</span></p></li>
+        <li class="game"><h3>FIFA 2K27</h3><p><span>Football</span><span>1–3 players</span></p></li>
+        <li class="game"><h3>Tekken 8</h3><p><span>1v1 fighting</span><span>1–2 players</span></p></li>
+        <li class="game"><h3>Mortal Kombat</h3><p><span>Versus</span><span>1–2 players</span></p></li>
+        <li class="game"><h3>WWE 2K</h3><p><span>Wrestling</span><span>1–4 players</span></p></li>
+        <li class="game"><h3>It Takes Two</h3><p><span>Co-op</span><span>2 players</span></p></li>
+        <li class="game"><h3>A Way Out</h3><p><span>Split-screen story</span><span>2 players</span></p></li>
+        <li class="game"><h3>GTA 6</h3><p><span>Now playing</span><span>₹80 / ₹130 / ₹160 per hr</span></p></li>
+        <li class="game game--soon"><h3>G29 wheel &amp; PS VR2</h3><p><span>Coming soon</span><span>Racing and VR</span></p></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" id="visit" aria-labelledby="visit-h">
+    <div class="wrap">
+      <div class="section-head">
+        <div><span class="label">Find the den</span><h2 id="visit-h">Come <em>play</em></h2></div>
+      </div>
+      <div class="visit">
+        <div class="card">
+          <span class="label">Address</span>
+          <address>Bineka Tiraha, Dindori Road, Mandla</address>
+          <a class="btn btn--ghost" href="https://www.google.com/maps/search/?api=1&amp;query=Bineka%20Tiraha%2C%20Dindori%20Road%2C%20Mandla">Get directions</a>
+        </div>
+        <div class="card">
+          <span class="label">Hours and contact</span>
+          <dl><dt>Every day</dt><dd>12 noon – 9 PM</dd></dl>
+          <p class="phone">83053 65470</p>
+          <a class="btn btn--ghost" href="https://wa.me/918305365470">Message on WhatsApp</a>
+        </div>
+        <div class="card">
+          <span class="label">In the den</span>
+          <ul><li>Fully air-conditioned</li><li>Power backup</li><li>High-speed Wi-Fi</li><li>Snacks and cold drinks at MRP</li></ul>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer__grid">
+      <a class="logo" href="#top"><svg class="logo__mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 21 7v10l-9 5-9-5V7z" fill="none" stroke="#00f0ff" stroke-width="2"/><path d="M12 7l4.5 2.5v5L12 17l-4.5-2.5v-5z" fill="#ff2d8f"/></svg><span>PIXEL<b>DEN</b></span></a>
+      <p>© 2026 Pixel Den · Bineka Tiraha, Dindori Road, Mandla · Pay at the counter</p>
+    </div>
+    <div class="footer__big" aria-hidden="true">Game on</div>
+  </div>
+</footer>
+
+<div class="bar" id="bar"><a class="btn btn--primary" href="#book">Book a slot · from ₹50</a></div>
+
+<script>
+/* Slot board and WhatsApp booking for Pixel Den.
+   The page never stores a booking: the visitor sends a WhatsApp message and the den confirms by reply.
+   Booked hours come from the artifact's shared db (collection "slots"); only the owner and editors can write it. */
+(function () {
+  const WA_NUMBER = '918305365470';
+  /* the owner's staff link opens admin.html at #bk-… with this booking filled in; only the owner can sign in there */
+  const STAFF_URL = new URL('admin.html', location.href).href.split('#')[0];
+  /* the den's database: the public board reads only which station-hours are taken (no names or numbers) */
+  const SB_URL = 'https://dvagqustogubhwsipshj.supabase.co', SB_KEY = 'sb_publishable_eRKpslZ0hTy_DX4tvENQIg_QFaXLPO0';
+  const newBookingCode = () => Math.random().toString(36).slice(2, 7).padEnd(5, '0');
+  let bookingCode = newBookingCode();
+  /* bk-<code>-<yyyymmdd>-<station 1|2|3|p>-<start>-<hours>-<players>-<mobile or 0>-<game index>-<name as utf-8 hex>
+     letters, digits and hyphens only: the artifact passes nothing else in the # part of its link */
+  function encodeBookingLink() {
+    const bytes = new TextEncoder().encode(fName.value.trim()).slice(0, 40);
+    let name = [...bytes].map(b => b.toString(16).padStart(2, '0')).join('');
+    while (name.length && !(() => { try { new TextDecoder('utf-8', { fatal: true }).decode(new Uint8Array(name.match(/../g).map(h => parseInt(h, 16)))); return true; } catch { return false; } })()) name = name.slice(0, -2);
+    const st = state.station === 'pc' ? 'p' : state.station.slice(-1);
+    const phone = fPhone.value.replace(/\D/g, '').slice(-10) || '0';
+    return ['bk', bookingCode, state.date.replace(/-/g, ''), st, state.start, state.hours, state.players, phone, fGame.selectedIndex, name || '0'].join('-');
+  }
+  const TZ = 'Asia/Kolkata';
+  const OPEN = 12, CLOSE = 21;
+  const STATIONS = [
+    { id: 'ps5-1', name: 'PS5 Station 1', short: 'PS5 1', kind: 'ps5' },
+    { id: 'ps5-2', name: 'PS5 Station 2', short: 'PS5 2', kind: 'ps5' },
+    { id: 'ps5-3', name: 'PS5 Station 3', short: 'PS5 3', kind: 'ps5' },
+    { id: 'pc', name: 'RTX Gaming PC', short: 'PC', kind: 'pc' },
+  ];
+  const PS5_RATE = { 1: 50, 2: 80, 3: 100 }, PC_RATE = 50;
+  const $ = id => document.getElementById(id);
+  const board = $('board'), daysEl = $('days');
+  const fStation = $('f-station'), fPlayers = $('f-players'), fStart = $('f-start'), fHours = $('f-hours'), fName = $('f-name'), fPhone = $('f-phone'), fGame = $('f-game');
+  const taken = new Set();
+  const ownerMode = false;
+
+  /* the den's clock, never the visitor's */
+  function denNow() {
+    const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+      .formatToParts(new Date()).map(x => [x.type, x.value]));
+    return { date: `${p.year}-${p.month}-${p.day}`, hour: +p.hour % 24, minute: +p.minute };
+  }
+  const addDays = (iso, n) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+  function dayLabel(iso, i) {
+    const d = new Date(iso + 'T12:00:00Z'), o = { timeZone: 'UTC' };
+    return { wd: i === 0 ? 'Today' : i === 1 ? 'Tomorrow' : d.toLocaleDateString('en-IN', { ...o, weekday: 'short' }),
+             dm: d.toLocaleDateString('en-IN', { ...o, day: 'numeric', month: 'short' }),
+             long: d.toLocaleDateString('en-IN', { ...o, weekday: 'short', day: 'numeric', month: 'short' }) };
+  }
+  const hourLabel = h => h === 12 ? '12 noon' : `${h % 12 || 12} ${h < 12 ? 'AM' : 'PM'}`;
+  const hourShort = h => h === 12 ? '12' : `${h % 12 || 12}`;
+
+  const now = denNow();
+  const DATES = Array.from({ length: 7 }, (_, i) => addDays(now.date, i));
+  const state = { date: DATES[0], station: 'ps5-1', start: null, hours: 1, players: 1 };
+  const key = (d, s, h) => `${d}|${s}|${h}`;
+  const isPast = (d, h) => { const n = denNow(); return d < n.date || (d === n.date && h <= n.hour); };
+  const free = (d, s, h) => h >= OPEN && h < CLOSE && !isPast(d, h) && !taken.has(key(d, s, h));
+  const station = () => STATIONS.find(s => s.id === state.station);
+  const GTA6_RATE = { 1: 80, 2: 130, 3: 160 };   // GTA 6 on a PS5 has its own hourly price
+  const rate = () => station().kind === 'pc' ? PC_RATE : (fGame.value === 'GTA 6' ? GTA6_RATE : PS5_RATE)[state.players];
+  function rangeFree() { if (state.start == null) return false; for (let h = state.start; h < state.start + state.hours; h++) if (!free(state.date, state.station, h)) return false; return true; }
+  function firstFree(date = state.date, st = state.station) { for (let h = OPEN; h < CLOSE; h++) if (free(date, st, h)) return h; return null; }
+
+  /* open-now line in the hero */
+  (function status() {
+    const n = denNow(), open = n.hour >= OPEN && n.hour < CLOSE;
+    $('status-text').textContent = open ? `Open now · until 9 PM · AC chilled` : (n.hour < OPEN ? 'Closed · opens today at 12 noon' : 'Closed · opens tomorrow at 12 noon');
+    $('status').classList.toggle('is-closed', !open);
+  })();
+
+  /* days */
+  DATES.forEach((iso, i) => {
+    const l = dayLabel(iso, i), li = document.createElement('li'), b = document.createElement('button');
+    b.type = 'button'; b.className = 'day'; b.dataset.date = iso; b.innerHTML = `${l.wd}<small>${l.dm}</small>`;
+    b.addEventListener('click', () => { state.date = iso; state.start = rangeFree() ? state.start : firstFree(); render(); });
+    li.append(b); daysEl.append(li);
+  });
+
+  /* the board: stations down, hours across; on a phone hours down, stations across */
+  const phone = matchMedia('(max-width: 640px)');
+  function slotCell(st, h) {
+    const td = document.createElement('td'), b = document.createElement('button');
+    b.type = 'button'; b.className = 'slot'; b.dataset.station = st; b.dataset.hour = h;
+    b.addEventListener('click', () => onSlot(st, h)); td.append(b); return td;
+  }
+  function buildBoard() {
+    const down = phone.matches, head = board.tHead.rows[0], body = board.tBodies[0];
+    board.classList.toggle('board--down', down); head.replaceChildren(); body.replaceChildren();
+    const corner = document.createElement('th'); corner.scope = 'col'; corner.textContent = down ? 'Time' : 'Station'; head.append(corner);
+    if (down) {
+      STATIONS.forEach(s => { const th = document.createElement('th'); th.scope = 'col'; th.textContent = s.short; head.append(th); });
+      for (let h = OPEN; h < CLOSE; h++) { const tr = document.createElement('tr'), th = document.createElement('th'); th.scope = 'row'; th.textContent = hourLabel(h).replace(' noon', ''); tr.append(th); STATIONS.forEach(s => tr.append(slotCell(s.id, h))); body.append(tr); }
+    } else {
+      for (let h = OPEN; h < CLOSE; h++) { const th = document.createElement('th'); th.scope = 'col'; th.textContent = hourLabel(h).replace(' noon', ' PM'); head.append(th); }
+      STATIONS.forEach(s => { const tr = document.createElement('tr'), th = document.createElement('th'); th.scope = 'row'; th.innerHTML = `${s.name}<small>${s.kind === 'pc' ? '₹50 / hr · solo' : 'from ₹50 / hr'}</small>`; tr.append(th); for (let h = OPEN; h < CLOSE; h++) tr.append(slotCell(s.id, h)); body.append(tr); });
+    }
+  }
+  buildBoard();
+  phone.addEventListener('change', () => { buildBoard(); render(); });
+
+  STATIONS.forEach(s => fStation.add(new Option(s.name, s.id)));
+  for (let h = OPEN; h < CLOSE; h++) fStart.add(new Option(hourLabel(h), h));
+
+  function goToForm() { $('book-form').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); }
+  function pick(st, h, date = state.date, scroll = true) {
+    state.date = date; state.station = st; state.start = h;
+    if (station().kind === 'pc') state.players = 1;
+    while (state.hours > 1 && !rangeFree()) state.hours--;
+    render(); if (scroll) goToForm();
+  }
+  function onSlot(st, h) { if (free(state.date, st, h)) pick(st, h); }
+
+  document.querySelectorAll('[data-pick]').forEach(a => a.addEventListener('click', () => {
+    const st = a.dataset.pick; state.station = st; if (st === 'pc') state.players = 1;
+    state.start = firstFree(); render();
+  }));
+  fStation.addEventListener('change', () => { state.station = fStation.value; if (!rangeFree()) state.start = firstFree(); render(); });
+  fPlayers.addEventListener('change', () => { state.players = +fPlayers.value; render(); });
+  fStart.addEventListener('change', () => { state.start = +fStart.value; render(); });
+  fHours.addEventListener('change', () => { state.hours = +fHours.value; render(); });
+  [fName, fPhone].forEach(el => el.addEventListener('input', updateLink));
+  fGame.addEventListener('change', render);   // GTA 6 changes the price
+
+  function message() {
+    const l = dayLabel(state.date, DATES.indexOf(state.date)), st = station();
+    const lines = ['Hi Pixel Den! I would like to book:',
+      `${st.name}${st.kind === 'ps5' ? `, ${state.players} player${state.players > 1 ? 's' : ''}` : ''}`,
+      `${l.long}, ${hourLabel(state.start)} to ${hourLabel(state.start + state.hours)} (${state.hours} hr)`,
+      `Total: ₹${rate() * state.hours} (₹${rate()}/hr)`];
+    if (fGame.value) lines.push(`Game: ${fGame.value}`);
+    lines.push(`Name: ${fName.value.trim()}`, `Mobile: ${fPhone.value.replace(/\D/g, '')}`);
+    lines.push('', `Booking ID: ${bookingCode.toUpperCase()}`, `Pixel Den staff link: ${STAFF_URL}#${encodeBookingLink()}`);
+    return lines.join('\n');
+  }
+  function updateLink() { $('wa-link').href = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(state.start == null ? 'Hi Pixel Den! I would like to book a slot.' : message())}`; }
+  function flag(input, err, bad) { input.setAttribute('aria-invalid', String(bad)); err.hidden = !bad; }
+
+  $('wa-link').addEventListener('click', e => {
+    const badName = !fName.value.trim();
+    const badPhone = !/^[6-9]\d{9}$/.test(fPhone.value.replace(/\D/g, '').replace(/^0/, ''));
+    const badSlot = !rangeFree();
+    flag(fName, $('f-name-err'), badName); flag(fPhone, $('f-phone-err'), badPhone);
+    $('slot-err').hidden = !badSlot;
+    $('slot-err').textContent = state.start == null ? 'Pick a free hour on the board first.' : 'That time runs into a booked hour or past 9 PM. Pick another start or a shorter duration.';
+    if (badName || badPhone || badSlot) { e.preventDefault(); $('book-status').textContent = ''; (badName ? fName : badPhone ? fPhone : fStart).focus(); return; }
+    updateLink();
+    $('book-status').textContent = `WhatsApp opens with your booking (ID ${bookingCode.toUpperCase()}) typed in. Press send, and we reply to confirm.`;
+    setTimeout(() => { bookingCode = newBookingCode(); updateLink(); }, 0);   // the next booking gets its own ID
+  });
+
+  document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = 'Copied'; }
+    catch { const r = document.createRange(); r.selectNodeContents($('wa-num')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); b.textContent = 'Selected'; }
+    setTimeout(() => { b.textContent = 'Copy'; }, 2000);
+  }));
+
+  /* hero: next free hour on each station, today, else tomorrow */
+  function renderNext() {
+    let day = DATES[0];
+    if (STATIONS.every(s => firstFree(day, s.id) == null)) day = DATES[1];
+    $('next-day').textContent = day === DATES[0] ? 'Today' : 'Tomorrow';
+    const list = $('next-list'); list.replaceChildren();
+    STATIONS.forEach(s => {
+      const h = firstFree(day, s.id), li = document.createElement('li');
+      if (h == null) { li.innerHTML = `<a aria-disabled="true"><span class="next__name">${s.name}</span><span class="next__none">Full</span><span></span></a>`; }
+      else {
+        const a = document.createElement('a'); a.href = '#book';
+        a.innerHTML = `<span class="next__name">${s.name}<small>${s.kind === 'pc' ? '₹50 / hr' : 'from ₹50 / hr'}</small></span><span class="next__time">${hourLabel(h)}</span><span class="next__go">Book →</span>`;
+        a.addEventListener('click', e => { e.preventDefault(); pick(s.id, h, day); });
+        li.append(a);
+      }
+      list.append(li);
+    });
+  }
+
+  function render() {
+    daysEl.querySelectorAll('.day').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.date === state.date)));
+    const st = station(), pc = st.kind === 'pc';
+    if (pc) state.players = 1;
+    fStation.value = state.station; fPlayers.disabled = pc; fPlayers.value = state.players; fHours.value = state.hours;
+    [...fStart.options].forEach(o => { o.disabled = !free(state.date, state.station, +o.value); });
+    if (state.start != null) fStart.value = state.start; else fStart.selectedIndex = -1;
+    board.querySelectorAll('.slot').forEach(b => {
+      const s = b.dataset.station, h = +b.dataset.hour;
+      let v = isPast(state.date, h) ? 'past' : taken.has(key(state.date, s, h)) ? 'taken' : 'free';
+      if (v === 'free' && s === state.station && state.start != null && h >= state.start && h < state.start + state.hours) v = 'picked';
+      b.dataset.state = v;
+      b.textContent = { free: 'Free', taken: 'Booked', past: '—', picked: 'Yours' }[v];
+      b.setAttribute('aria-label', `${STATIONS.find(x => x.id === s).name}, ${hourLabel(h)}, ${{ free: 'free', taken: 'booked', past: 'over', picked: 'your pick' }[v]}`);
+      b.disabled = !ownerMode && (v === 'taken' || v === 'past');
+    });
+    const l = dayLabel(state.date, DATES.indexOf(state.date));
+    $('b-station').textContent = pc ? st.name : `${st.name} · ${state.players} player${state.players > 1 ? 's' : ''}`;
+    $('b-when').textContent = state.start == null ? 'Pick an hour' : `${l.long}, ${hourLabel(state.start)} – ${hourLabel(state.start + state.hours)}`;
+    $('b-rate').textContent = `₹${rate()} / hr${!pc && state.players > 1 ? ` · ₹${Math.round(rate() / state.players)} each` : ''}`;
+    $('b-total').textContent = `₹${rate() * (state.start == null ? 1 : state.hours)}`;
+    $('slot-err').hidden = true;
+    updateLink(); renderNext();
+  }
+
+  /* booked hours from the den's database; without it every future hour shows free and booking by WhatsApp still works */
+  async function loadBusy() {
+    try {
+      const r = await fetch(`${SB_URL}/rest/v1/rpc/busy_slots`, { method: 'POST', headers: { apikey: SB_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ from_date: DATES[0] }) });
+      if (!r.ok) return;
+      const rows = await r.json();
+      taken.clear();
+      rows.forEach(x => taken.add(key(x.date, x.station, x.hour)));
+      if (state.start != null && !rangeFree()) state.start = firstFree();
+      render();
+    } catch { /* offline: the board shows every future hour as free */ }
+  }
+  loadBusy();
+  setInterval(loadBusy, 60e3);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) loadBusy(); });
+
+  /* phone bar: shows once the hero's button has scrolled away, hides over the booking section */
+  const bar = $('bar'), heroBtn = document.querySelector('.hero .btn--primary'), bookSec = $('book');
+  let heroGone = false, inBook = false;
+  const sync = () => bar.classList.toggle('is-on', heroGone && !inBook);
+  new IntersectionObserver(([e]) => { heroGone = !e.isIntersecting; sync(); }).observe(heroBtn);
+  new IntersectionObserver(([e]) => { inBook = e.isIntersecting; sync(); }).observe(bookSec);
+
+  state.start = firstFree();
+  if (state.start == null) { state.date = DATES[1]; state.start = firstFree(); }
+  render();
+})();
+</script>
+</body>
+</html>

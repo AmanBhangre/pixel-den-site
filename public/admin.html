@@ -1,0 +1,1359 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Den Control · Pixel Den</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Cpath d=%27M12 2 21 7v10l-9 5-9-5V7z%27 fill=%27%2307090e%27 stroke=%27%2300f0ff%27 stroke-width=%272%27/%3E%3Cpath d=%27M12 7l4.5 2.5v5L12 17l-4.5-2.5v-5z%27 fill=%27%23ff2d8f%27/%3E%3C/svg%3E">
+<meta name="theme-color" content="#07090e">
+<style>/* the reset Claude's artifact wrapper used to supply */ body{margin:0} img{max-width:100%} [hidden]{display:none!important}</style>
+<meta name="description" content="Three PS5 stations and an RTX gaming PC at Bineka Tiraha, Dindori Road, Mandla. Hourly slots from ₹50, open 12 noon to 9 PM. Book a slot on WhatsApp.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* Layout: one dark den, one 1200px column; every section sized to its content.
+   The brand is the client's own: near-black ground, cyan for action, pink for heat. Single dark look by choice. */
+:root {
+  color-scheme: dark;
+  --bg: #07090e;          /* the room with the lights off */
+  --panel: #0d111a;       /* a station's desk */
+  --panel-2: #131926;
+  --line: #1e293b;
+  --ink: #f1f5f9;
+  --muted: #94a3b8;
+  --cyan: #00f0ff;        /* action: buttons, free slots, focus */
+  --cyan-ink: #04131a;
+  --pink: #ff2d8f;        /* heat: your pick, price tags */
+  --green: #34d399;
+  --font-display: "Space Grotesk", "Arial Narrow", system-ui, sans-serif;
+  --font-text: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --gutter-l: max(16px, env(safe-area-inset-left, 0px));
+  --gutter-r: max(16px, env(safe-area-inset-right, 0px));
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; animation: none !important; } }
+body { background: var(--bg); color: var(--ink); font: 400 16px/1.6 var(--font-text); -webkit-font-smoothing: antialiased; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
+.wrap { max-width: 1232px; margin: 0 auto; padding-left: var(--gutter-l); padding-right: var(--gutter-r); }
+.label { font: 500 12px/1.2 var(--font-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+h1, h2, h3 { font-family: var(--font-display); font-weight: 700; margin: 0; text-wrap: balance; letter-spacing: -0.02em; }
+h2 { font-size: clamp(32px, 4.4vw, 52px); line-height: 1.02; text-transform: uppercase; }
+h2 em { font-style: normal; color: var(--cyan); }
+p { margin: 0; }
+.section { padding-block: clamp(64px, 9vw, 112px); border-top: 1px solid var(--line); }
+.section-head { display: flex; justify-content: space-between; align-items: end; gap: 16px 32px; flex-wrap: wrap; margin-bottom: 40px; }
+.section-head p { color: var(--muted); max-width: 46ch; }
+.section-head .label { margin-bottom: 14px; display: block; color: var(--cyan); }
+
+/* buttons: one shape, cut corner like a HUD tab */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 0 22px; border: 1px solid transparent;
+  font: 600 13px/1 var(--font-mono); letter-spacing: .1em; text-transform: uppercase; text-decoration: none; cursor: pointer;
+  clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px)); transition: transform .15s, background .15s, box-shadow .15s; }
+.btn--primary { background: var(--cyan); color: var(--cyan-ink); }
+.btn--primary:hover { transform: translateY(-1px); background: #5ff6ff; }
+.btn--primary:active { transform: translateY(1px); }
+.btn--ghost { background: var(--panel-2); color: var(--ink); border-color: var(--line); }
+.btn--ghost:hover { border-color: var(--cyan); }
+.btn svg { width: 14px; height: 14px; }
+
+/* nav */
+.nav { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: rgb(7 9 14 / .92); border-bottom: 1px solid var(--line); backdrop-filter: blur(8px); }
+.nav__bar { display: flex; align-items: center; gap: 24px; min-height: 64px; }
+.logo { display: inline-flex; align-items: center; gap: 10px; font: 700 18px/1 var(--font-display); letter-spacing: .06em; text-decoration: none; }
+.logo b { color: var(--cyan); font-weight: 700; }
+.logo__mark { width: 22px; height: 22px; }
+.nav__links { display: flex; gap: 28px; margin-left: auto; }
+.nav__links a { font: 500 12px/1 var(--font-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); text-decoration: none; padding: 8px 0; }
+.nav__links a:hover { color: var(--ink); }
+.nav .btn { min-height: 40px; padding: 0 16px; }
+@media (max-width: 860px) { .nav__links { display: none; } .nav .btn { margin-left: auto; } }
+
+/* hero: the name lit up, and the next free hour on every station beside it */
+.hero { padding-block: clamp(48px, 8vw, 96px) clamp(48px, 7vw, 88px); background: radial-gradient(60% 80% at 10% 20%, rgb(0 240 255 / .10), transparent 60%), radial-gradient(50% 70% at 95% 90%, rgb(255 45 143 / .12), transparent 60%); }
+.hero__grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 48px; align-items: center; }
+@media (max-width: 960px) { .hero__grid { grid-template-columns: 1fr; } }
+.status { display: inline-flex; align-items: center; gap: 10px; padding: 8px 14px; border: 1px solid rgb(0 240 255 / .35); border-radius: 999px; background: rgb(0 240 255 / .06);
+  font: 500 12px/1.2 var(--font-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--cyan); }
+.status i { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 10px var(--green); }
+.status.is-closed { color: var(--muted); border-color: var(--line); background: transparent; }
+.status.is-closed i { background: var(--muted); box-shadow: none; }
+.hero h1 { margin-top: 28px; font-size: clamp(64px, 11vw, 132px); line-height: .9; text-transform: uppercase; letter-spacing: -0.03em; }
+.hero h1 .lit { color: var(--cyan); text-shadow: 0 0 24px rgb(0 240 255 / .55), 0 0 2px rgb(0 240 255 / .9); }
+.hero h1 .outline { display: block; color: transparent; -webkit-text-stroke: 2px var(--cyan); text-shadow: none; }
+.hero__lead { margin-top: 24px; font-size: 18px; max-width: 34em; color: #cbd5e1; }
+.hero__lead b { color: var(--ink); font-weight: 600; }
+.btn-row { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 32px; }
+.facts { display: flex; flex-wrap: wrap; gap: 10px 28px; margin: 32px 0 0; padding: 0; list-style: none; font: 500 12px/1.4 var(--font-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.facts b { color: var(--ink); font-weight: 500; }
+
+.next { background: var(--panel); border: 1px solid var(--line); padding: 24px; position: relative; }
+.next::before { content: ""; position: absolute; inset: -1px; border: 1px solid transparent; background: linear-gradient(135deg, var(--cyan), transparent 40%, transparent 60%, var(--pink)) border-box;
+  -webkit-mask: linear-gradient(#000 0 0) padding-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; pointer-events: none; }
+.next__head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 12px; }
+.next__head h3 { font-size: 20px; text-transform: uppercase; }
+.next ul { margin: 0; padding: 0; list-style: none; }
+.next li + li { border-top: 1px solid var(--line); }
+.next a { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 16px; align-items: center; min-height: 60px; text-decoration: none; }
+.next a:hover .next__time { color: var(--cyan); }
+.next__name { font-weight: 600; }
+.next__name small { display: block; color: var(--muted); font-weight: 400; font-size: 13px; }
+.next__time { font: 500 15px/1 var(--font-mono); font-variant-numeric: tabular-nums; }
+.next__go { color: var(--cyan); font: 500 12px/1 var(--font-mono); letter-spacing: .1em; text-transform: uppercase; }
+.next__none { color: var(--muted); }
+.next__foot { margin-top: 12px; color: var(--muted); font-size: 14px; }
+
+.ticker { border-block: 1px solid var(--line); background: var(--panel); overflow: hidden; }
+.ticker ul { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px 32px; margin: 0; padding: 14px var(--gutter-r) 14px var(--gutter-l); list-style: none; font: 500 12px/1.4 var(--font-mono); letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+.ticker li::before { content: "◆"; color: var(--cyan); margin-right: 12px; font-size: 9px; vertical-align: 1px; }
+
+/* stations */
+.stations { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 24px; }
+@media (max-width: 960px) { .stations { grid-template-columns: 1fr; } }
+.card { background: var(--panel); border: 1px solid var(--line); }
+.ps5 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+@media (max-width: 640px) { .ps5 { grid-template-columns: 1fr; } }
+.ps5__photo { margin: 0; position: relative; min-height: 320px; overflow: hidden; }
+.ps5__photo img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .4s; }
+@media (min-width: 641px) { .ps5__photo img { position: absolute; inset: 0; } }
+.ps5:hover .ps5__photo img { transform: scale(1.03); }
+@media (max-width: 640px) { .ps5__photo { min-height: 0; } .ps5__photo img { height: auto; aspect-ratio: 4 / 3; } }
+.card__body { padding: 28px; display: grid; gap: 20px; align-content: start; }
+.card h3 { font-size: 28px; text-transform: uppercase; line-height: 1; }
+.card h3 small { display: block; margin-top: 8px; font: 500 12px/1.2 var(--font-mono); letter-spacing: .14em; color: var(--pink); }
+.card p { color: #cbd5e1; }
+.prices { margin: 0; padding: 0; list-style: none; font-variant-numeric: tabular-nums; }
+.prices li { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding-block: 12px; border-top: 1px solid var(--line); }
+.prices li span:first-child small { display: block; color: var(--muted); font-size: 13px; }
+.prices b { font: 700 22px/1 var(--font-display); }
+.prices b small { font: 400 13px var(--font-text); color: var(--muted); }
+.specs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.specs li { padding: 6px 10px; border: 1px solid var(--line); font: 500 11px/1.2 var(--font-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.card .btn { justify-self: start; }
+
+/* booking */
+.days { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 20px; padding: 0; list-style: none; }
+.day { min-height: 48px; min-width: 84px; padding: 6px 14px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); text-align: left; cursor: pointer;
+  font: 600 14px/1.2 var(--font-text); display: grid; }
+.day small { font: 500 11px/1.2 var(--font-mono); letter-spacing: .08em; color: var(--muted); text-transform: uppercase; }
+.day:hover { border-color: var(--cyan); }
+.day[aria-pressed="true"] { border-color: var(--cyan); background: rgb(0 240 255 / .1); box-shadow: inset 0 -2px 0 var(--cyan); }
+.board-wrap { background: var(--panel); border: 1px solid var(--line); padding: 8px 16px 12px; }
+.board { border-collapse: collapse; width: 100%; table-layout: fixed; font-variant-numeric: tabular-nums; }
+.board th, .board td { padding: 0; }
+.board thead th { font: 500 11px/1.2 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); text-align: center; padding: 12px 2px; }
+.board thead th:first-child { text-align: left; }
+.board tbody tr + tr th, .board tbody tr + tr td { border-top: 1px solid var(--line); }
+.board tbody th { text-align: left; width: 168px; padding: 8px 12px 8px 0; font: 600 15px/1.2 var(--font-text); }
+.board tbody th small { display: block; color: var(--muted); font-weight: 400; font-size: 12px; margin-top: 2px; }
+.slot { display: block; width: calc(100% - 6px); margin: 6px auto; min-height: 44px; border: 1px solid rgb(0 240 255 / .28); background: rgb(0 240 255 / .06); color: var(--cyan);
+  font: 500 11px/1 var(--font-mono); letter-spacing: .06em; text-transform: uppercase; cursor: pointer; transition: background .15s, border-color .15s; }
+.slot:hover { background: rgb(0 240 255 / .16); border-color: var(--cyan); }
+.slot[data-state="taken"] { border-color: var(--line); background: repeating-linear-gradient(135deg, var(--panel-2) 0 6px, #1a2233 6px 8px); color: var(--muted); cursor: not-allowed; }
+.slot[data-state="past"] { border-color: transparent; background: transparent; color: #3b475a; cursor: not-allowed; }
+.slot[data-state="picked"] { border-color: var(--pink); background: rgb(255 45 143 / .18); color: #ffd1e6; box-shadow: 0 0 14px rgb(255 45 143 / .35); }
+.owner .slot[data-state="taken"] { cursor: pointer; }
+.board--down tbody th { width: 64px; font-size: 13px; }
+.board--down thead th:first-child { width: 64px; }
+.legend { display: flex; gap: 20px; flex-wrap: wrap; margin-top: 14px; color: var(--muted); font-size: 13px; }
+.legend i { display: inline-block; width: 14px; height: 14px; margin-right: 8px; vertical-align: -2px; border: 1px solid; }
+.legend .l-free { border-color: rgb(0 240 255 / .5); background: rgb(0 240 255 / .1); }
+.legend .l-taken { border-color: var(--line); background: repeating-linear-gradient(135deg, var(--panel-2) 0 3px, #1a2233 3px 4px); }
+.legend .l-picked { border-color: var(--pink); background: rgb(255 45 143 / .3); }
+.owner-bar { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; margin-top: 16px; color: var(--muted); font-size: 14px; }
+
+.book-grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 24px; margin-top: 24px; }
+@media (max-width: 960px) { .book-grid { grid-template-columns: 1fr; } }
+.form { background: var(--panel); border: 1px solid var(--line); padding: 28px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 16px; }
+@media (max-width: 520px) { .form { grid-template-columns: 1fr; padding: 20px; } }
+.field { display: grid; gap: 8px; }
+.field--full { grid-column: 1 / -1; }
+.field label { font: 500 11px/1.2 var(--font-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.field input, .field select { width: 100%; min-height: 48px; padding: 0 14px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font: 400 16px/1.2 var(--font-text); border-radius: 0; }
+.field select { appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+  background-position: calc(100% - 20px) 21px, calc(100% - 15px) 21px; background-size: 5px 5px; background-repeat: no-repeat; padding-right: 36px; }
+.field input:focus, .field select:focus { border-color: var(--cyan); outline: none; box-shadow: 0 0 0 1px var(--cyan); }
+.field select:disabled { opacity: .5; }
+.field [aria-invalid="true"] { border-color: #ff5d73; }
+.err { color: #ff8a9a; font-size: 13px; }
+.err[hidden] { display: none; }
+
+.bill { background: var(--panel-2); border: 1px solid var(--line); padding: 28px; display: grid; gap: 18px; align-content: start; }
+.bill__row { display: flex; justify-content: space-between; gap: 12px; color: var(--muted); font-size: 15px; }
+.bill__row span:last-child { color: var(--ink); text-align: right; }
+.bill__total { display: flex; justify-content: space-between; align-items: baseline; border-top: 1px solid var(--line); padding-top: 18px; }
+.bill__total b { font: 700 40px/1 var(--font-display); color: var(--pink); font-variant-numeric: tabular-nums; }
+.bill .btn { width: 100%; }
+.wa-note { color: var(--muted); font-size: 14px; }
+.wa-note strong { color: var(--ink); font-weight: 500; }
+.status-line { color: var(--green); font-size: 14px; min-height: 1.4em; }
+.copy { background: none; border: 0; color: var(--cyan); font: 500 12px/1 var(--font-mono); letter-spacing: .1em; text-transform: uppercase; cursor: pointer; padding: 6px 0; min-height: 32px; }
+
+/* games: the shelf as type, no borrowed box art */
+.games { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
+@media (max-width: 960px) { .games { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 420px) { .games { grid-template-columns: 1fr; } }
+.game { background: var(--panel); border: 1px solid var(--line); padding: 22px; min-height: 150px; display: grid; align-content: space-between; gap: 18px; transition: border-color .15s, transform .15s; }
+.game:hover { border-color: var(--cyan); transform: translateY(-2px); }
+.game h3 { font-size: 22px; line-height: 1.05; text-transform: uppercase; }
+.game p { display: flex; justify-content: space-between; gap: 8px; font: 500 11px/1.3 var(--font-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.game p span:first-child { color: var(--pink); }
+.game--soon { border-style: dashed; background: transparent; }
+.game--soon p span:first-child { color: var(--cyan); }
+
+/* visit */
+.visit { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+@media (max-width: 860px) { .visit { grid-template-columns: 1fr; } }
+.visit .card { padding: 28px; display: grid; gap: 14px; align-content: start; }
+.visit address { font-style: normal; font: 700 24px/1.2 var(--font-display); }
+.visit dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 8px 20px; font-variant-numeric: tabular-nums; }
+.visit dd { margin: 0; text-align: right; }
+.visit ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+.visit ul li { display: flex; gap: 10px; }
+.visit ul li::before { content: "◆"; color: var(--cyan); font-size: 9px; padding-top: 7px; }
+.phone { font: 500 20px/1.2 var(--font-mono); font-variant-numeric: tabular-nums; user-select: all; }
+
+.footer { border-top: 1px solid var(--line); padding-block: 48px calc(48px + env(safe-area-inset-bottom, 0px)); }
+.footer__grid { display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap; align-items: end; }
+.footer__big { font: 700 clamp(56px, 12vw, 160px)/.85 var(--font-display); text-transform: uppercase; letter-spacing: -0.04em; color: transparent; -webkit-text-stroke: 1.5px #2a3a52; margin-top: 32px; user-select: none; }
+.footer p { color: var(--muted); font-size: 14px; }
+
+/* the phone's booking bar */
+.bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; display: none; padding: 10px var(--gutter-r) calc(10px + env(safe-area-inset-bottom, 0px)) var(--gutter-l); background: rgb(7 9 14 / .96); border-top: 1px solid var(--line); }
+.bar .btn { width: 100%; }
+@media (max-width: 640px) { .bar.is-on { display: block; } .footer { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); } }
+</style>
+</head>
+<body>
+<div class="ad" id="admin">
+  <div class="ad-gate" id="ad-gate">
+    <h1 id="ad-gate-h">Den Control</h1>
+    <p id="ad-gate-p">Checking your login…</p>
+
+    <form class="ad-auth" id="ad-login" hidden novalidate>
+      <div class="ad-f"><label for="ad-l-email">Email</label><input id="ad-l-email" type="email" autocomplete="username" inputmode="email" required></div>
+      <div class="ad-f"><label for="ad-l-pass">Password</label><input id="ad-l-pass" type="password" autocomplete="current-password" required></div>
+      <button class="ad-btn ad-btn--go" type="submit">Log in</button>
+      <p class="ad-msg" id="ad-l-msg" role="status"></p>
+      <p class="ad-msg ad-msg--info">Need access or a new password? Ask the Pixel Den developers.</p>
+    </form>
+
+    <form class="ad-auth" id="ad-setpw" hidden novalidate>
+      <div class="ad-f"><label for="ad-p-pass">New password (8 or more characters)</label><input id="ad-p-pass" type="password" autocomplete="new-password" minlength="8" maxlength="72" required></div>
+      <div class="ad-f"><label for="ad-p-pass2">Type it again</label><input id="ad-p-pass2" type="password" autocomplete="new-password" minlength="8" maxlength="72" required></div>
+      <button class="ad-btn ad-btn--go" type="submit">Save password</button>
+      <p class="ad-msg" id="ad-p-msg" role="status"></p>
+    </form>
+
+    <button class="ad-btn ad-btn--quiet" type="button" id="ad-gate-out" hidden>Log out</button>
+    <a class="ad-btn ad-btn--quiet" href="index.html" id="ad-gate-back">Open the Pixel Den site</a>
+  </div>
+
+  <div id="ad-app" hidden>
+    <header class="ad-top">
+      <div class="ad-wrap ad-top__bar">
+        <a class="ad-brand" href="admin.html"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 21 7v10l-9 5-9-5V7z" fill="none" stroke="#00f0ff" stroke-width="2"/><path d="M12 7l4.5 2.5v5L12 17l-4.5-2.5v-5z" fill="#ff2d8f"/></svg><span>PIXEL<b>DEN</b></span><small>Den Control</small></a>
+        <ul class="ad-tabs" role="tablist" aria-label="Admin sections">
+          <li><button class="ad-tab" role="tab" type="button" data-tab="today" aria-selected="true">Today</button></li>
+          <li><button class="ad-tab" role="tab" type="button" data-tab="bookings" aria-selected="false">Bookings</button></li>
+          <li><button class="ad-tab" role="tab" type="button" data-tab="reports" aria-selected="false">Reports</button></li>
+        </ul>
+        <div class="ad-top__actions">
+          <button class="ad-btn ad-btn--go" type="button" id="ad-new-walkin">+ Walk-in</button>
+          <button class="ad-btn" type="button" id="ad-new-booking">+ Booking</button>
+          <button class="ad-btn ad-btn--quiet ad-sound" type="button" id="ad-sound" aria-pressed="false" aria-label="Beep when a session has 5 minutes left">🔈 Off</button>
+          <a class="ad-btn ad-btn--quiet ad-view" href="index.html">View site</a>
+          <button class="ad-btn ad-btn--quiet" type="button" id="ad-logout">Log out</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="ad-wrap ad-main">
+      <section id="ad-today" aria-label="Today">
+        <div class="ad-strip" id="ad-strip"></div>
+        <div style="margin-top: 24px"><h2 class="ad-h">Stations <span id="ad-clock"></span></h2><div class="ad-tiles" id="ad-tiles"></div></div>
+        <div style="margin-top: 28px" id="ad-unpaid-wrap" hidden><h2 class="ad-h">Waiting for payment <span id="ad-unpaid-count"></span></h2><ul class="ad-list" id="ad-unpaid"></ul></div>
+        <div style="margin-top: 28px"><h2 class="ad-h">Requests from WhatsApp <span id="ad-req-count"></span></h2><ul class="ad-list" id="ad-requests"></ul></div>
+        <div style="margin-top: 28px"><h2 class="ad-h">Rest of today</h2><ul class="ad-list" id="ad-schedule"></ul></div>
+      </section>
+
+      <section id="ad-bookings" aria-label="Bookings" hidden>
+        <div class="ad-filters">
+          <div class="ad-day"><button class="ad-btn ad-btn--sm" type="button" id="ad-day-prev" aria-label="Previous day">‹</button><strong id="ad-day-label">Today</strong><button class="ad-btn ad-btn--sm" type="button" id="ad-day-next" aria-label="Next day">›</button><button class="ad-btn ad-btn--sm ad-btn--quiet" type="button" id="ad-day-today">Today</button></div>
+          <input class="ad-search" id="ad-search" type="search" placeholder="Search name or phone, all days" aria-label="Search bookings by name or phone">
+        </div>
+        <div class="ad-chips" id="ad-chips" style="margin-bottom: 14px"></div>
+        <ul class="ad-list" id="ad-blist"></ul>
+      </section>
+
+      <section id="ad-reports" aria-label="Reports" hidden>
+        <div class="ad-filters"><div class="ad-chips" id="ad-range"></div></div>
+        <div class="ad-rep" id="ad-rep"></div>
+        <div class="ad-two" style="margin-top: 12px">
+          <div class="ad-panel"><h2 class="ad-h">Earned by station</h2><ul class="ad-bars" id="ad-bars"></ul></div>
+          <div class="ad-panel"><h2 class="ad-h">Paid by</h2><div class="ad-strip" id="ad-paid" style="grid-template-columns: repeat(2, minmax(0, 1fr))"></div></div>
+        </div>
+        <div class="ad-panel" style="margin-top: 12px"><h2 class="ad-h">Busiest hours <span>sessions per hour slot</span></h2><div class="ad-heat" id="ad-heat"></div>
+          <p class="ad-key"><span>Fewer</span><i style="background: var(--panel-2)"></i><i style="background:#125a68"></i><i style="background:#0a7d8f"></i><i style="background:#06b3c7"></i><i style="background:#00f0ff"></i><span>More</span></p></div>
+      </section>
+      <p style="color: var(--muted); font-size: 13px">Customers never see this page. <a href="index.html" style="color: var(--cyan)">Open the public site</a></p>
+    </main>
+  </div>
+
+  <!-- new / edit booking -->
+  <dialog class="ad-sheet" id="ad-bk" aria-labelledby="ad-bk-h">
+    <form class="ad-sheet__in" method="dialog" id="ad-bk-form" novalidate>
+      <div class="ad-sheet__head"><h2 id="ad-bk-h">New booking</h2><button class="ad-btn ad-btn--quiet ad-btn--sm" type="button" data-close>Close</button></div>
+      <div class="ad-f ad-f--full" id="ad-paste-f"><label for="ad-paste">Paste the WhatsApp message</label><textarea id="ad-paste" placeholder="Hi Pixel Den! I would like to book: …"></textarea>
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap"><button class="ad-btn ad-btn--sm" type="button" id="ad-parse">Fill from message</button><span class="ad-msg" id="ad-parse-msg"></span></div></div>
+      <div class="ad-form">
+        <div class="ad-f"><label for="ad-f-date">Date</label><input id="ad-f-date" type="date"></div>
+        <div class="ad-f"><label for="ad-f-station">Station</label><select id="ad-f-station"></select></div>
+        <div class="ad-f"><label for="ad-f-start">Start</label><select id="ad-f-start"></select></div>
+        <div class="ad-f"><label for="ad-f-hours">Hours</label><select id="ad-f-hours"></select></div>
+        <div class="ad-f"><label for="ad-f-players">Players</label><select id="ad-f-players"><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></div>
+        <div class="ad-f"><label for="ad-f-source">Came from</label><select id="ad-f-source"><option value="website">Website (WhatsApp link)</option><option value="whatsapp">WhatsApp</option><option value="phone">Phone call</option><option value="walkin">At the counter</option></select></div>
+        <div class="ad-f"><label for="ad-f-name">Name</label><input id="ad-f-name" type="text" autocomplete="off"></div>
+        <div class="ad-f"><label for="ad-f-phone">Mobile</label><input id="ad-f-phone" type="tel" inputmode="numeric" autocomplete="off"></div>
+        <div class="ad-f"><label for="ad-f-game">Game</label><input id="ad-f-game" type="text" autocomplete="off"></div>
+        <div class="ad-f"><label for="ad-f-status">Status</label><select id="ad-f-status"><option value="confirmed">Confirmed</option><option value="requested">Requested (not confirmed yet)</option></select></div>
+        <div class="ad-f ad-f--full"><label for="ad-f-note">Note</label><input id="ad-f-note" type="text" autocomplete="off"></div>
+      </div>
+      <p class="ad-msg ad-msg--ok" id="ad-bk-note" hidden></p>
+      <p class="ad-msg ad-msg--err" id="ad-bk-err" role="alert"></p>
+      <div class="ad-sheet__foot"><span style="margin-right:auto; align-self:center; color: var(--muted)" id="ad-bk-total"></span><button class="ad-btn ad-btn--quiet" type="button" data-close>Cancel</button><button class="ad-btn" type="button" id="ad-bk-show" hidden>Show it</button><button class="ad-btn ad-btn--go" type="button" id="ad-bk-save">Save booking</button></div>
+    </form>
+  </dialog>
+
+  <!-- walk-in: name, mobile and starting players; the clock runs until End -->
+  <dialog class="ad-sheet" id="ad-wi" aria-labelledby="ad-wi-h">
+    <form class="ad-sheet__in" method="dialog" novalidate>
+      <div class="ad-sheet__head"><h2 id="ad-wi-h">Walk-in</h2><button class="ad-btn ad-btn--quiet ad-btn--sm" type="button" data-close>Close</button></div>
+      <div class="ad-form">
+        <div class="ad-f ad-f--full" id="ad-w-station-f"><label for="ad-w-station">Station</label><select id="ad-w-station"></select></div>
+        <div class="ad-f"><label for="ad-w-name">Name</label><input id="ad-w-name" type="text" autocomplete="off"></div>
+        <div class="ad-f"><label for="ad-w-phone">Mobile (optional)</label><input id="ad-w-phone" type="tel" inputmode="numeric" autocomplete="off"></div>
+        <div class="ad-f ad-f--full" id="ad-w-players-f"><span>Players</span><div class="ad-seg" id="ad-w-players"><button type="button" data-p="1" aria-pressed="true">1 player</button><button type="button" data-p="2" aria-pressed="false">2 players</button><button type="button" data-p="3" aria-pressed="false">3 players</button></div>
+          <div class="ad-seg" style="margin-top:8px"><button type="button" id="ad-w-gta6" aria-pressed="false">Playing GTA 6? Tap</button></div></div>
+      </div>
+      <p class="ad-msg ad-msg--err" id="ad-wi-err" role="alert"></p>
+      <div class="ad-sheet__foot"><span style="margin-right:auto; align-self:center; color: var(--muted)" id="ad-wi-total"></span><button class="ad-btn ad-btn--quiet" type="button" data-close>Cancel</button><button class="ad-btn ad-btn--go" type="button" id="ad-wi-start">Start</button></div>
+    </form>
+  </dialog>
+
+  <!-- bill -->
+  <dialog class="ad-sheet" id="ad-bill" aria-labelledby="ad-bill-h">
+    <form class="ad-sheet__in" method="dialog" novalidate>
+      <div class="ad-sheet__head"><h2 id="ad-bill-h">Bill</h2><button class="ad-btn ad-btn--quiet ad-btn--sm" type="button" data-close>Close</button></div>
+      <div class="ad-receipt" id="ad-b-receipt"></div>
+      <div class="ad-f ad-f--full"><span>Items</span>
+        <div class="ad-lines" id="ad-b-extras"></div>
+        <div class="ad-extra"><input id="ad-b-x-label" type="text" placeholder="Cold drink, chips…" aria-label="Item name"><input id="ad-b-x-amt" type="number" min="0" step="5" placeholder="₹" aria-label="Item amount"><button class="ad-btn ad-btn--sm" type="button" id="ad-b-x-add">Add</button></div>
+      </div>
+      <div class="ad-f" style="max-width: 200px"><label for="ad-b-disc">Discount ₹</label><input id="ad-b-disc" type="number" min="0" step="10" value="0"></div>
+      <div class="ad-lines" id="ad-b-lines"></div>
+      <div class="ad-total"><span class="ad-h" style="margin:0">Total</span><b id="ad-b-total">₹0</b></div>
+      <div class="ad-f ad-f--full"><span>Paid by</span><div class="ad-seg" id="ad-b-pay"><button type="button" data-pay="cash" aria-pressed="true">Cash</button><button type="button" data-pay="upi" aria-pressed="false">UPI</button></div></div>
+      <div id="ad-b-upi" hidden>
+        <figure class="ad-qr"><img src="img/upi-qr.png" width="512" height="512" alt="Pixel Den UPI QR code, PhonePe, to 8305365470@ibl">
+          <figcaption><b id="ad-qr-amt">₹0</b><span>Scan with any UPI app and enter this amount</span><span class="ad-qr__id" id="ad-qr-id">8305365470@ibl</span></figcaption></figure>
+        <div class="ad-extra" id="ad-b-upi-set" style="grid-template-columns: minmax(0,1fr) auto"><input id="ad-b-upi-id" type="text" placeholder="Your UPI ID, like pixelden@okaxis" aria-label="Your UPI ID"><button class="ad-btn ad-btn--sm" type="button" id="ad-b-upi-save">Save UPI ID</button></div>
+        <p style="margin:8px 0 0; display:flex; gap:8px; flex-wrap:wrap; align-items:center"><a class="ad-btn ad-btn--wa" id="ad-b-upi-wa" href="#" target="_blank" rel="noopener">Send UPI details on WhatsApp</a><span class="ad-msg" id="ad-b-upi-msg"></span></p>
+      </div>
+      <p class="ad-msg ad-msg--err" id="ad-bill-err" role="alert"></p>
+      <div class="ad-sheet__foot"><a class="ad-btn ad-btn--wa" id="ad-b-send" href="#" target="_blank" rel="noopener" style="margin-right:auto">Send bill on WhatsApp</a><button class="ad-btn ad-btn--quiet" type="button" data-close>Pay later</button><button class="ad-btn ad-btn--go" type="button" id="ad-b-paid">Mark paid</button></div>
+    </form>
+  </dialog>
+</div>
+
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<style>
+/* Den Control: the owner's panel. Same tokens as the site, denser and quieter. Every rule is .ad- prefixed. */
+.ad { min-height: 100%; background: var(--bg); color: var(--ink); font: 400 15px/1.5 var(--font-text); }
+.ad-wrap { max-width: 1232px; margin: 0 auto; padding-left: var(--gutter-l); padding-right: var(--gutter-r); }
+.ad-top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: rgb(7 9 14 / .96); border-bottom: 1px solid var(--line); }
+.ad-top__bar { display: flex; align-items: center; gap: 12px 20px; min-height: 60px; flex-wrap: wrap; padding-block: 8px; }
+.ad-brand { display: inline-flex; align-items: center; gap: 10px; font: 700 16px/1 var(--font-display); letter-spacing: .06em; text-decoration: none; color: var(--ink); }
+.ad-brand b { color: var(--cyan); }
+.ad-brand small { font: 500 11px/1 var(--font-mono); letter-spacing: .14em; color: var(--muted); text-transform: uppercase; margin-left: 4px; }
+.ad-tabs { display: flex; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.ad-tab { min-height: 40px; padding: 0 14px; background: none; border: 1px solid transparent; color: var(--muted); cursor: pointer; font: 500 12px/1 var(--font-mono); letter-spacing: .12em; text-transform: uppercase; }
+.ad-tab:hover { color: var(--ink); }
+.ad-tab[aria-selected="true"] { color: var(--cyan); border-color: rgb(0 240 255 / .35); background: rgb(0 240 255 / .07); }
+.ad-top__actions { display: flex; gap: 8px; margin-left: auto; flex-wrap: wrap; }
+@media (max-width: 760px) {
+  .ad-top__bar { gap: 8px; min-height: 52px; }
+  .ad-brand small, .ad-top__actions .ad-view { display: none; }
+  .ad-tabs { order: 3; width: 100%; } .ad-tab { flex: 1; min-height: 36px; }
+  .ad-top__actions { margin-left: auto; gap: 6px; } .ad-top__actions .ad-btn { min-height: 36px; padding: 0 10px; font-size: 11px; }
+  .ad-brand > span { display: none; }
+}
+
+.ad-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 0 14px; border: 1px solid var(--line); background: var(--panel-2); color: var(--ink);
+  font: 500 12px/1 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; text-decoration: none; cursor: pointer; white-space: nowrap; transition: border-color .15s, background .15s, transform .1s; }
+.ad-btn:hover { border-color: var(--cyan); }
+.ad-btn:active { transform: translateY(1px); }
+.ad-btn--go { background: var(--cyan); color: var(--cyan-ink); border-color: var(--cyan); }
+.ad-btn--go:hover { background: #5ff6ff; }
+.ad-btn--wa { background: #1fa855; border-color: #1fa855; color: #fff; }
+.ad-btn--wa:hover { background: #23bf61; border-color: #23bf61; }
+.ad-btn--quiet { background: none; }
+.ad-btn--danger { color: #ff8a9a; }
+.ad-btn--danger:hover { border-color: #ff5d73; }
+.ad-btn:disabled { opacity: .45; cursor: not-allowed; }
+.ad-btn--sm { min-height: 34px; padding: 0 10px; font-size: 11px; }
+
+.ad-main { padding-block: 24px 64px; display: grid; gap: 28px; }
+.ad-main > *, .ad-panel, .ad-two > *, .ad-heat { min-width: 0; }
+.ad-h { font: 700 13px/1.2 var(--font-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin: 0 0 12px; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.ad-h span { color: var(--cyan); }
+.ad-empty { color: var(--muted); padding: 18px; border: 1px dashed var(--line); }
+
+.ad-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 760px) { .ad-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.ad-stat { background: var(--panel); border: 1px solid var(--line); padding: 14px 16px; display: grid; gap: 6px; }
+.ad-stat span { font: 500 11px/1.2 var(--font-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.ad-stat b { font: 700 26px/1.1 var(--font-display); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.ad-stat small { color: var(--muted); font-size: 13px; }
+
+.ad-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 1100px) { .ad-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .ad-tiles { grid-template-columns: 1fr; } }
+.ad-tile { background: var(--panel); border: 1px solid var(--line); padding: 16px; display: grid; gap: 12px; align-content: start; min-height: 210px; position: relative; }
+@media (max-width: 760px) { .ad-tile { min-height: 0; } }
+.ad-tile__head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.ad-tile__head h3 { font: 700 18px/1.1 var(--font-display); margin: 0; text-transform: uppercase; }
+.ad-pill { display: inline-block; padding: 4px 8px; font: 500 10px/1 var(--font-mono); letter-spacing: .12em; text-transform: uppercase; border: 1px solid currentColor; white-space: nowrap; }
+.ad-pill--requested { color: #fbbf24; } .ad-pill--confirmed { color: var(--cyan); } .ad-pill--playing { color: var(--green); }
+.ad-pill--done { color: var(--muted); } .ad-pill--unpaid { color: var(--pink); } .ad-pill--noshow { color: #ff8a9a; } .ad-pill--cancelled { color: #64748b; } .ad-pill--free { color: var(--muted); }
+.ad-tile p { margin: 0; color: #cbd5e1; }
+.ad-tile .ad-who { font-weight: 600; color: var(--ink); }
+.ad-cd { font: 700 40px/1 var(--font-display); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+.ad-bar { height: 6px; background: var(--panel-2); overflow: hidden; }
+.ad-bar i { display: block; height: 100%; background: var(--green); width: 0; }
+.ad-tile__acts { display: flex; gap: 8px; flex-wrap: wrap; margin-top: auto; }
+.ad-tile--playing { border-color: rgb(52 211 153 / .45); }
+.ad-tile--warn { border-color: var(--pink); animation: ad-pulse 1.2s ease-in-out infinite; }
+.ad-tile--warn .ad-bar i { background: var(--pink); }
+.ad-tile--over { border-color: #ff5d73; background: rgb(255 93 115 / .08); }
+.ad-tile--over .ad-cd { color: #ff8a9a; }
+.ad-tile--due { border-color: rgb(0 240 255 / .5); }
+@keyframes ad-pulse { 50% { box-shadow: 0 0 0 4px rgb(255 45 143 / .25); } }
+
+.ad-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.ad-row { background: var(--panel); border: 1px solid var(--line); padding: 12px 14px; display: grid; grid-template-columns: 112px minmax(0, 1fr) auto; gap: 6px 16px; align-items: center; }
+@media (max-width: 760px) { .ad-row { grid-template-columns: minmax(0, 1fr) auto; } .ad-row__acts { grid-column: 1 / -1; } }
+.ad-row__when { font: 500 13px/1.3 var(--font-mono); font-variant-numeric: tabular-nums; }
+.ad-row__when small { display: block; color: var(--muted); }
+.ad-row__who { min-width: 0; }
+.ad-row__who b { font-weight: 600; }
+.ad-row__who small { display: block; color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
+.ad-row__side { display: flex; align-items: center; gap: 10px; font-variant-numeric: tabular-nums; }
+.ad-row__acts { display: flex; gap: 6px; flex-wrap: wrap; grid-column: 2 / -1; }
+@media (max-width: 760px) { .ad-row__when { grid-column: 1; } .ad-row__side { grid-column: 2; grid-row: 1; justify-content: end; } .ad-row__who { grid-column: 1 / -1; } }
+
+.ad-filters { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; }
+.ad-day { display: flex; align-items: center; gap: 6px; }
+.ad-day strong { min-width: 132px; text-align: center; font: 500 13px/1 var(--font-mono); letter-spacing: .06em; }
+.ad-search { flex: 1 1 220px; min-height: 40px; padding: 0 12px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); font: 400 15px var(--font-text); }
+.ad-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.ad-chip { min-height: 32px; padding: 0 10px; border: 1px solid var(--line); background: none; color: var(--muted); font: 500 11px/1 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; cursor: pointer; }
+.ad-chip[aria-pressed="true"] { color: var(--ink); border-color: var(--cyan); background: rgb(0 240 255 / .07); }
+
+/* sheets */
+.ad-sheet { width: min(640px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: 0; border: 1px solid var(--line); background: var(--panel); color: var(--ink); }
+.ad-sheet::backdrop { background: rgb(0 0 0 / .65); }
+.ad-sheet__in { padding: 22px; display: grid; gap: 16px; }
+.ad-sheet__head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.ad-sheet__head h2 { font: 700 22px/1.1 var(--font-display); text-transform: uppercase; margin: 0; }
+.ad-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+@media (max-width: 520px) { .ad-form { grid-template-columns: 1fr; } }
+.ad-f { display: grid; gap: 6px; min-width: 0; }
+.ad-f--full { grid-column: 1 / -1; }
+.ad-f label, .ad-f > span { font: 500 11px/1.2 var(--font-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.ad-f input, .ad-f select, .ad-f textarea { width: 100%; min-height: 44px; padding: 0 12px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font: 400 16px/1.3 var(--font-text); border-radius: 0; }
+.ad-f textarea { padding: 10px 12px; min-height: 96px; resize: vertical; font-size: 14px; }
+.ad-f input:focus, .ad-f select:focus, .ad-f textarea:focus { outline: none; border-color: var(--cyan); }
+.ad-msg { min-height: 1.4em; font-size: 14px; }
+.ad-msg--err { color: #ff8a9a; } .ad-msg--ok { color: var(--green); }
+.ad-seg { display: flex; }
+.ad-seg button { flex: 1; min-height: 44px; border: 1px solid var(--line); background: var(--bg); color: var(--muted); font: 500 12px/1 var(--font-mono); letter-spacing: .1em; text-transform: uppercase; cursor: pointer; }
+.ad-seg button + button { border-left: 0; }
+.ad-seg button[aria-pressed="true"] { color: var(--cyan-ink); background: var(--cyan); border-color: var(--cyan); }
+.ad-lines { display: grid; gap: 8px; }
+.ad-line { display: flex; justify-content: space-between; gap: 12px; font-variant-numeric: tabular-nums; }
+.ad-line span:first-child { color: var(--muted); }
+.ad-total { display: flex; justify-content: space-between; align-items: baseline; border-top: 1px solid var(--line); padding-top: 14px; }
+.ad-total b { font: 700 36px/1 var(--font-display); color: var(--pink); font-variant-numeric: tabular-nums; }
+.ad-extra { display: grid; grid-template-columns: minmax(0, 1fr) 96px auto; gap: 8px; }
+.ad-extra input { min-height: 40px; padding: 0 10px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font: 400 15px var(--font-text); min-width: 0; }
+.ad-sheet__foot { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; border-top: 1px solid var(--line); padding-top: 16px; }
+
+/* reports */
+.ad-rep { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 1100px) { .ad-rep { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .ad-rep { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.ad-panel { background: var(--panel); border: 1px solid var(--line); padding: 18px; }
+.ad-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+@media (max-width: 900px) { .ad-two { grid-template-columns: 1fr; } }
+.ad-bars { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.ad-bars li { display: grid; grid-template-columns: 96px minmax(0, 1fr) 76px; gap: 12px; align-items: center; font-variant-numeric: tabular-nums; position: relative; }
+.ad-bars .ad-track { height: 18px; position: relative; }
+.ad-bars .ad-track i { position: absolute; inset: 0 auto 0 0; background: #06b3c7; border-radius: 0 4px 4px 0; min-width: 2px; }
+.ad-bars b { text-align: right; font-weight: 600; }
+.ad-heat { overflow-x: auto; }
+.ad-heat table { border-collapse: separate; border-spacing: 2px; width: 100%; min-width: 420px; font: 500 11px/1 var(--font-mono); }
+.ad-heat th { color: var(--muted); font-weight: 500; padding: 4px; text-align: center; }
+.ad-heat tbody th { text-align: left; width: 40px; }
+.ad-heat td { height: 30px; text-align: center; color: transparent; position: relative; }
+.ad-heat td[data-l="0"] { background: var(--panel-2); }
+.ad-heat td[data-l="1"] { background: #125a68; } .ad-heat td[data-l="2"] { background: #0a7d8f; }
+.ad-heat td[data-l="3"] { background: #06b3c7; } .ad-heat td[data-l="4"] { background: #00f0ff; }
+.ad-heat td:hover, .ad-heat td:focus { color: var(--ink); outline: 2px solid var(--ink); outline-offset: -2px; }
+.ad-heat td[data-l="3"]:hover, .ad-heat td[data-l="4"]:hover, .ad-heat td[data-l="3"]:focus, .ad-heat td[data-l="4"]:focus { color: var(--cyan-ink); }
+.ad-key { display: flex; gap: 6px; align-items: center; margin-top: 10px; color: var(--muted); font-size: 12px; }
+.ad-key i { width: 18px; height: 10px; display: inline-block; }
+[data-tip] { position: relative; }
+[data-tip]:hover::after, [data-tip]:focus-visible::after { content: attr(data-tip); position: absolute; z-index: 5; left: 50%; bottom: calc(100% + 6px); transform: translateX(-50%); white-space: nowrap;
+  background: var(--ink); color: var(--bg); padding: 6px 8px; font: 500 12px/1.2 var(--font-text); letter-spacing: 0; pointer-events: none; }
+
+.ad-gate { max-width: 520px; margin: 12vh auto; padding: 32px var(--gutter-r) 32px var(--gutter-l); text-align: center; display: grid; gap: 16px; justify-items: center; }
+.ad-gate h1 { font: 700 28px/1.1 var(--font-display); text-transform: uppercase; margin: 0; }
+.ad-gate p { color: var(--muted); }
+.ad-qr { margin: 0 0 12px; display: grid; grid-template-columns: minmax(0, 220px) minmax(0, 1fr); gap: 16px; align-items: center; }
+.ad-qr img { width: 100%; height: auto; background: #fff; padding: 10px; display: block; }
+.ad-qr figcaption { display: grid; gap: 6px; }
+.ad-qr figcaption b { font: 700 40px/1 var(--font-display); color: var(--pink); font-variant-numeric: tabular-nums; }
+.ad-qr figcaption span { color: var(--muted); font-size: 14px; }
+.ad-qr .ad-qr__id { font: 500 13px/1.2 var(--font-mono); color: var(--ink); user-select: all; overflow-wrap: anywhere; }
+@media (max-width: 520px) { .ad-qr { grid-template-columns: 1fr; justify-items: center; text-align: center; } .ad-qr img { max-width: 260px; } }
+.ad-tile .ad-seg button { min-height: 40px; font-size: 11px; }
+.ad-tile .ad-seg button[aria-pressed="true"] { color: var(--cyan-ink); }
+.ad-so-far { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-variant-numeric: tabular-nums; }
+.ad-so-far b { font: 700 22px/1 var(--font-display); color: var(--pink); }
+.ad-note { font-size: 13px; color: var(--muted); }
+.ad-note--hot { color: #ffd1e6; }
+.ad-receipt { background: var(--bg); border: 1px dashed var(--line); padding: 16px; display: grid; gap: 10px; font-variant-numeric: tabular-nums; }
+.ad-receipt__head { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.ad-receipt__head b { font: 700 16px/1.2 var(--font-display); letter-spacing: .04em; }
+.ad-receipt__head span { color: var(--muted); font-size: 13px; text-align: right; }
+.ad-receipt table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.ad-receipt th { font: 500 10px/1.2 var(--font-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); text-align: left; padding: 6px 4px; border-bottom: 1px solid var(--line); }
+.ad-receipt td { padding: 8px 4px; border-bottom: 1px solid var(--line); }
+.ad-receipt td:last-child, .ad-receipt th:last-child { text-align: right; }
+.ad-receipt__sum { font-size: 13px; color: var(--muted); }
+@media (max-width: 520px) { .ad-receipt td:nth-child(4), .ad-receipt th:nth-child(4) { display: none; } }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.ad-sound[aria-pressed="true"] { color: var(--cyan); border-color: rgb(0 240 255 / .4); }
+.ad-confirm-del { color: #ff8a9a; border-color: #ff5d73; }
+.ad-auth { display: grid; gap: 14px; width: min(380px, 100%); text-align: left; }
+.ad-auth .ad-btn { width: 100%; min-height: 48px; }
+.ad-linkbtn { background: none; border: 0; color: var(--cyan); font: 500 14px var(--font-text); cursor: pointer; padding: 6px 0; justify-self: start; min-height: 32px; }
+.ad-linkbtn:hover { text-decoration: underline; }
+.ad-msg--info { color: var(--muted); }
+</style>
+<script>
+/* Den Control: the owner's admin view of the same artifact, at #admin.
+   Bookings, settings: readable and writable by the owner and editors only (db rules).
+   slots: the public board's busy hours, kept in sync from bookings by reconcileSlots(); no names or phones.
+   A live session (walk-in or checked-in booking) has no end time: it runs until End, and is billed by
+   real time in 30-minute blocks plus 5-minute steps for the rest, at the rate for however many were playing. */
+(function () {
+  const TZ = 'Asia/Kolkata', OPEN = 12, CLOSE = 21, HOUR = 3600e3, MIN = 60e3;
+  const STATIONS = [
+    { id: 'ps5-1', name: 'PS5 Station 1', short: 'PS5 1', kind: 'ps5' },
+    { id: 'ps5-2', name: 'PS5 Station 2', short: 'PS5 2', kind: 'ps5' },
+    { id: 'ps5-3', name: 'PS5 Station 3', short: 'PS5 3', kind: 'ps5' },
+    { id: 'pc', name: 'RTX Gaming PC', short: 'PC', kind: 'pc' },
+  ];
+  const PS5_RATE = { 1: 50, 2: 80, 3: 100 }, PC_RATE = 50;
+  /* GTA 6 on a PS5 has its own hourly price (the PC stays flat) */
+  const GTA6_RATE = { 1: 80, 2: 130, 3: 160 };
+  const ACTIVE = new Set(['confirmed', 'playing']);
+  const STATUS_WORD = { requested: 'Requested', confirmed: 'Confirmed', playing: 'Playing', unpaid: 'Unpaid', done: 'Done', noshow: 'No-show', cancelled: 'Cancelled' };
+
+  const $ = id => document.getElementById(id);
+  const admin = $('admin');
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const stationOf = id => STATIONS.find(s => s.id === id) || STATIONS[0];
+  const isPc = id => stationOf(id).kind === 'pc';
+  const rateFor = (st, players, gta6) => isPc(st) ? PC_RATE : (gta6 ? GTA6_RATE : PS5_RATE)[Math.min(3, Math.max(1, players || 1))];
+  const isGta6 = game => /gta\s*6|gta\s*vi\b/i.test(game || '');
+  const modeLabel = (st, l) => isPc(st) ? 'PC' : `${plural(l.players, 'player')}${l.gta6 ? ' · GTA 6' : ''}`;
+  const money = n => '₹' + Math.round(n || 0).toLocaleString('en-IN');
+
+  /* the den's clock (IST), never the viewer's */
+  function denNow(ms = Date.now()) {
+    const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+      .formatToParts(new Date(ms)).map(x => [x.type, x.value]));
+    return { date: `${p.year}-${p.month}-${p.day}`, hour: +p.hour % 24, minute: +p.minute };
+  }
+  const istMs = (date, h) => Date.parse(`${date}T${String(Math.floor(h)).padStart(2, '0')}:${String(Math.round((h % 1) * 60)).padStart(2, '0')}:00+05:30`);
+  const addDays = (iso, n) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+  const hourLabel = h => { const hh = Math.floor(h), m = Math.round((h - hh) * 60); return hh === 12 && !m ? '12 noon' : `${hh % 12 || 12}${m ? ':' + String(m).padStart(2, '0') : ''} ${hh < 12 ? 'AM' : 'PM'}`; };
+  const clockLabel = ms => new Intl.DateTimeFormat('en-IN', { timeZone: TZ, hour: 'numeric', minute: '2-digit', hour12: true }).format(new Date(ms)).replace(/\s?(am|pm)/i, (m, a) => ' ' + a.toUpperCase());
+  const durLabel = min => { min = Math.round(min); const h = Math.floor(min / 60), m = min % 60; return h ? `${h} h${m ? ` ${m} m` : ''}` : `${m} min`; };
+  function dayLabel(iso) {
+    const today = denNow().date, d = new Date(iso + 'T12:00:00Z'), o = { timeZone: 'UTC' };
+    const rel = iso === today ? 'Today' : iso === addDays(today, 1) ? 'Tomorrow' : iso === addDays(today, -1) ? 'Yesterday' : null;
+    const long = d.toLocaleDateString('en-IN', { ...o, weekday: 'short', day: 'numeric', month: 'short' });
+    return { rel, long, short: rel || long };
+  }
+  const phoneDigits = p => String(p || '').replace(/\D/g, '').replace(/^(91|0)(?=\d{10}$)/, '');
+  const waTo = (phone, text) => `https://wa.me/91${phoneDigits(phone)}?text=${encodeURIComponent(text)}`;
+  const validPhone = p => /^[6-9]\d{9}$/.test(phoneDigits(p));
+  const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+
+  /* ---------------- time and money of a booking ---------------- */
+  const isLiveOrEnded = b => !!b.startedAt;   // a session that really ran on the clock
+  function bStartMs(b) { return b.startedAt || istMs(b.date, b.start); }
+  function bEndMs(b) {
+    if (b.status === 'playing') return Date.now();
+    if (b.endedAt) return b.endedAt;
+    return b.endsAt || istMs(b.date, b.start) + b.hours * HOUR;
+  }
+  function coveredHours(b) {
+    const s = denNow(bStartMs(b)), e = denNow(Math.max(bStartMs(b) + 1, bEndMs(b) - 1));
+    const out = [];
+    if (s.date !== b.date) return out;
+    const last = e.date === b.date ? e.hour : CLOSE - 1;
+    for (let h = Math.max(OPEN, s.hour); h <= Math.min(CLOSE - 1, last); h++) out.push(h);
+    return out;
+  }
+  function segsOf(b) {
+    const segs = (b.segments && b.segments.length ? b.segments : [{ players: b.players || 1, gta6: isGta6(b.game), at: b.startedAt || bStartMs(b) }]).slice();
+    return segs.sort((x, y) => x.at - y.at);
+  }
+  /* real time billed in 30-minute blocks plus 5-minute steps for the rest, i.e. rounded up to 5 minutes;
+     each stretch at the rate for the players on the station during it; whole rupees, lines add up to the total */
+  /* Bill on a fixed 5-minute grid from the start (six steps make a 30-minute block). A step that has begun counts
+     in full, at the rate for the most players present at any moment in it. Past steps never change and the current
+     step can only go up, so the price so far never drops: fewer players lower only the steps that come after. */
+  const STEP = 5 * MIN;
+  /* the dearest way the station was used at any moment in a step: player count and whether it was GTA 6 */
+  function modeInStep(station, segs, from, to) {
+    let best = null;
+    segs.forEach((s, i) => {
+      const sEnd = i < segs.length - 1 ? segs[i + 1].at : Infinity;
+      if (s.at < to && sEnd > from) { const m = { players: s.players || 1, gta6: !!s.gta6 }; if (!best || rateFor(station, m.players, m.gta6) > rateFor(station, best.players, best.gta6)) best = m; }
+    });
+    return best || { players: segs[0].players || 1, gta6: !!segs[0].gta6 };
+  }
+  function billSessions(b, endMs) {
+    const segs = segsOf(b), start = segs[0].at;
+    const realMin = Math.max(0, (endMs - start) / MIN);
+    const steps = Math.max(1, Math.ceil((endMs - start) / STEP - 1e-9)), billedMin = steps * 5;
+    const lines = [];
+    for (let k = 0; k < steps; k++) {
+      const from = start + k * STEP, to = from + STEP, m = modeInStep(b.station, segs, from, to), last = lines[lines.length - 1];
+      if (last && last.players === m.players && last.gta6 === m.gta6) { last.to = to; last.min += 5; } else lines.push({ players: m.players, gta6: m.gta6, from, to, min: 5 });
+    }
+    lines[lines.length - 1].to = Math.min(lines[lines.length - 1].to, Math.max(endMs, start + MIN));
+    lines.forEach(l => { l.rate = rateFor(b.station, l.players, l.gta6); l.exact = l.min / 60 * l.rate; });
+    const total = Math.round(lines.reduce((a, l) => a + l.exact, 0));
+    let given = 0; lines.forEach(l => { l.amount = Math.floor(l.exact); given += l.amount; });
+    [...lines].sort((x, y) => (y.exact % 1) - (x.exact % 1)).slice(0, Math.max(0, total - given)).forEach(l => l.amount++);
+    const halves = Math.floor(billedMin / 30), fives = (billedMin % 30) / 5;
+    const stepTxt = [halves ? `${halves} × 30 min` : '', fives ? `${fives} × 5 min` : ''].filter(Boolean).join(' + ');
+    const nowStep = modeLabel(b.station, lines[lines.length - 1]);
+    return { lines, realMin, billedMin, play: total, nowStep, summary: `Played ${durLabel(realMin)}, billed ${durLabel(billedMin)} = ${stepTxt}` };
+  }
+  const extrasSum = b => (b.extras || []).reduce((a, x) => a + (x.amount || 0), 0);
+  function totalOf(b) {
+    if (b.status === 'playing') return billSessions(b, Date.now()).play + extrasSum(b) - (b.discount || 0);
+    return b.total || 0;
+  }
+  function whenText(b) { return `${dayLabel(b.date).long}, ${hourLabel(b.start)}–${hourLabel(b.start + b.hours)}`; }
+  function playersText(b, n = b.players) { return isPc(b.station) ? '' : ` · ${plural(n || 1, 'player')}`; }
+  function clashWith(c, excludeId, statuses = ['requested', 'confirmed', 'playing']) {
+    const want = new Set(coveredHours(c));
+    return bookings.find(b => b.id !== excludeId && b.station === c.station && b.date === c.date && statuses.includes(b.status) && coveredHours(b).some(h => want.has(h)));
+  }
+  /* the next confirmed booking on a station that starts within `withinMin` minutes */
+  function nextBookingOn(station, withinMin) {
+    const now = Date.now(), today = denNow().date;
+    return bookings.filter(b => b.station === station && b.status === 'confirmed' && b.date === today && istMs(b.date, b.start) + b.hours * HOUR > now && istMs(b.date, b.start) - now <= withinMin * MIN)
+      .sort((x, y) => istMs(x.date, x.start) - istMs(y.date, y.start))[0];
+  }
+
+  /* ---------------- state ---------------- */
+  /* the owner's UPI, read from the QR code he gave (PhonePe); a UPI ID saved in settings/payment replaces it */
+  const DEFAULT_UPI = '8305365470@ibl', UPI_NAME = 'ANURAG HUNKA';
+  let db = null, booted = false, bookings = [], slots = [], upi = DEFAULT_UPI, haveB = false, haveS = false;
+  const ui = { tab: 'today', day: denNow().date, q: '', status: 'all', range: 7, soundOn: false, audio: null, alerted: new Map(), hour: denNow().hour };
+
+  /* ---------------- staff link in the address (#bk-…), kept until the owner is logged in ---------------- */
+  function route() { if (location.hash.startsWith('#bk-')) { pendingLink = location.hash.slice(1); if (haveB) openPendingLink(); } }
+  addEventListener('hashchange', route);
+
+  /* ---------------- staff link from a website booking (#bk-…) ---------------- */
+  const GAMES = ['', 'GTA 5', 'FIFA 2K27', 'Tekken 8', 'Mortal Kombat', 'WWE 2K', 'It Takes Two', 'A Way Out', 'GTA 6'];
+  let pendingLink = null;
+  /* the reverse of the site's encodeBookingLink(); returns null for anything that is not a whole, sane booking */
+  function decodeBookingLink(h) {
+    const m = /^bk-([a-z0-9]{5})-(\d{8})-([123p])-(\d{1,2})-(\d)-([123])-(\d{10}|0)-(\d)-([0-9a-f]+)$/.exec(h || '');
+    if (!m) return null;
+    const [, code, d, st, start, hours, players, phone, game, hex] = m;
+    const date = `${d.slice(0, 4)}-${d.slice(4, 6)}-${d.slice(6)}`;
+    if (isNaN(Date.parse(date + 'T00:00:00Z')) || new Date(date + 'T00:00:00Z').toISOString().slice(0, 10) !== date) return null;
+    if (+start < OPEN || +start > CLOSE - 1 || +hours < 1 || +hours > 5 || +start + +hours > CLOSE || +game >= GAMES.length) return null;
+    if (phone !== '0' && !validPhone(phone)) return null;
+    let name = '';
+    if (hex !== '0') { if (hex.length % 2) return null; try { name = new TextDecoder('utf-8', { fatal: true }).decode(new Uint8Array(hex.match(/../g).map(x => parseInt(x, 16)))); } catch { return null; } }
+    return { code, date, station: st === 'p' ? 'pc' : `ps5-${st}`, start: +start, hours: +hours, players: st === 'p' ? 1 : +players, phone: phone === '0' ? '' : phone, game: GAMES[+game], name: name.trim() };
+  }
+  function leaveLink() { pendingLink = null; if (location.hash.startsWith('#bk-')) { try { history.replaceState(null, '', location.pathname + location.search); } catch { location.hash = ''; } } }
+  function openPendingLink() {
+    if (!pendingLink || !haveB || $('ad-app').hidden) return;
+    const raw = pendingLink, b = decodeBookingLink(raw);
+    leaveLink();
+    if (!b) { openBooking(null); $('ad-bk-err').textContent = 'This link doesn\u2019t hold a booking. Add it by hand or paste the message.'; return; }
+    openBooking({ ...b, status: 'requested', source: 'website', note: '' }, b.code);
+  }
+
+  /* ---------------- login (Supabase Auth: email + password) ---------------- */
+  const SB_URL = 'https://dvagqustogubhwsipshj.supabase.co', SB_KEY = 'sb_publishable_eRKpslZ0hTy_DX4tvENQIg_QFaXLPO0';
+  const SESSION_HOURS = 12, SIGNED_IN_KEY = 'pd-signed-in-at';
+  const sb = window.supabase ? window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false } }) : null;
+  const here = () => location.origin + location.pathname;
+  const lsGet = k => { try { return localStorage.getItem(k); } catch { return null; } };
+  const lsSet = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} };
+
+  function gate(h, p, view, showOut) {
+    $('ad-gate').hidden = false; $('ad-app').hidden = true;
+    $('ad-gate-h').textContent = h; $('ad-gate-p').textContent = p || '';
+    ['login', 'setpw'].forEach(v => $('ad-' + v).hidden = v !== view);
+    $('ad-gate-out').hidden = !showOut;
+    const first = view && $('ad-' + view).querySelector('input'); if (first) first.focus();
+  }
+  function say(id, text, kind) { const m = $(id); m.className = 'ad-msg ad-msg--' + (kind || 'err'); m.textContent = text; }
+  const authWord = e => {
+    const m = String(e && (e.message || e.error_description) || e || '');
+    if (/database error saving new user|email_not_allowed|not allowed/i.test(m)) return 'This email can\u2019t be used here. Only the Pixel Den owner\u2019s email can make an account.';
+    if (/invalid login/i.test(m)) return 'Wrong email or password.';
+    if (/not confirmed/i.test(m)) return 'Confirm your email first: open the link we sent you, then log in.';
+    if (/already registered/i.test(m)) return 'That email already has an account. Log in instead.';
+    if (/rate limit|too many/i.test(m)) return 'Too many tries. Wait a few minutes and try again.';
+    if (/password/i.test(m) && /characters|short|weak/i.test(m)) return 'Choose a longer password: 8 or more characters.';
+    return m || 'Something went wrong. Check the connection and try again.';
+  };
+  async function showLoginOrSetup() {
+    gate('Den Control', 'Log in with the owner email and password.', 'login');
+  }
+  function expired() { const t = +lsGet(SIGNED_IN_KEY); return !t || Date.now() - t > SESSION_HOURS * 3600e3; }
+  async function logout(reason) {
+    try { await sb.auth.signOut(); } catch {}
+    lsSet(SIGNED_IN_KEY, null); booted = false; haveB = false;
+    if (dataChannel) { try { sb.removeChannel(dataChannel); } catch {} dataChannel = null; }
+    await showLoginOrSetup();
+    if (reason) say('ad-l-msg', reason, 'info');
+  }
+  async function afterLogin() {
+    gate('Den Control', 'Opening…');
+    const { data: ok, error } = await sb.rpc('is_admin');
+    if (error) return gate('Could not check your account', authWord(error), null, true);
+    if (ok) return boot();
+    gate('This account isn\u2019t a Pixel Den admin', 'Log out and log in with the owner email.', null, true);
+  }
+  /* one-time "set password" link made by the developers: #setpw-<64 hex>. Read once, then cleared from the address. */
+  let setpwToken = null;
+  function readSetpwLink() {
+    const m = /^#setpw-([0-9a-f]{64})$/.exec(location.hash);
+    if (!m) return false;
+    setpwToken = m[1];
+    try { history.replaceState(null, '', location.pathname + location.search); } catch {}
+    return true;
+  }
+  async function openSetpw() {
+    try { await sb.auth.signOut({ scope: 'local' }); } catch {}
+    lsSet(SIGNED_IN_KEY, null); booted = false; haveB = false;
+    if (dataChannel) { try { sb.removeChannel(dataChannel); } catch {} dataChannel = null; }
+    gate('Set your password', 'Choose the password you will use to log in to Den Control.', 'setpw');
+  }
+  /* the link can also arrive in a tab that already has the admin open */
+  addEventListener('hashchange', () => { if (sb && readSetpwLink()) openSetpw(); });
+  async function startAuth() {
+    if (!sb) return gate('Admin did not load', 'The login service did not load. Check the connection and reload the page.');
+    if (readSetpwLink()) return openSetpw();
+    const { data: { session } } = await sb.auth.getSession();
+    if (session && !expired()) return afterLogin();
+    if (session) return logout('You were logged out after 12 hours. Log in again.');
+    showLoginOrSetup();
+  }
+  $('ad-login').addEventListener('submit', async e => {
+    e.preventDefault();
+    const email = $('ad-l-email').value.trim(), password = $('ad-l-pass').value;
+    if (!email || !password) return say('ad-l-msg', 'Write the email and the password.');
+    say('ad-l-msg', 'Logging in…', 'info');
+    const { error } = await sb.auth.signInWithPassword({ email, password });
+    if (error) return say('ad-l-msg', authWord(error));
+    lsSet(SIGNED_IN_KEY, String(Date.now())); $('ad-l-pass').value = ''; say('ad-l-msg', '', 'info');
+    afterLogin();
+  });
+  $('ad-setpw').addEventListener('submit', async e => {
+    e.preventDefault();
+    const p1 = $('ad-p-pass').value, p2 = $('ad-p-pass2').value;
+    if (p1.length < 8) return say('ad-p-msg', 'Choose a password of 8 or more characters.');
+    if (p1.length > 72) return say('ad-p-msg', 'Keep the password under 72 characters.');
+    if (p1 !== p2) return say('ad-p-msg', 'The two passwords are different. Type the same password twice.');
+    say('ad-p-msg', 'Saving…', 'info');
+    const { data: email, error } = await sb.rpc('set_password_with_link', { token: setpwToken, new_password: p1 });
+    if (error) return say('ad-p-msg', 'Could not save. Check the connection and try again.');
+    if (!email) return say('ad-p-msg', 'This link has expired or was already used. Ask the Pixel Den developers for a new one.');
+    setpwToken = null; $('ad-p-pass').value = ''; $('ad-p-pass2').value = '';
+    gate('Den Control', 'Password set. Log in with your new password.', 'login');
+    $('ad-l-email').value = email; $('ad-l-pass').focus();
+  });
+  $('ad-gate-out').addEventListener('click', () => logout());
+  $('ad-logout').addEventListener('click', () => logout('Logged out.'));
+  setInterval(() => { if (!$('ad-app').hidden && expired()) logout('You were logged out after 12 hours. Log in again.'); }, 60e3);
+
+  /* ---------------- data: a small store over Supabase with the same calls the admin already makes ---------------- */
+  let dataChannel = null;
+  function makeStore() {
+    const subs = []; let rows = new Map(), loaded = false;
+    const emit = () => { const docs = [...rows].map(([id, data]) => ({ id, exists: true, data: () => data })); subs.forEach(f => f({ docs })); };
+    async function load() {
+      const { data, error } = await sb.from('bookings').select('id,data');
+      if (error) throw error;
+      rows = new Map(data.map(r => [r.id, r.data])); loaded = true; emit();
+    }
+    dataChannel = sb.channel('bookings-live')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'bookings' }, p => {
+        if (p.eventType === 'DELETE') rows.delete(p.old.id); else rows.set(p.new.id, p.new.data);
+        emit();
+      })
+      .subscribe(status => { if (status === 'SUBSCRIBED' && loaded) load().catch(() => {}); });   // catch up after a reconnect
+    const fail = error => { if (error) throw error; };
+    return {
+      doc(path) {
+        const [col, id] = path.split('/');
+        if (col === 'settings') return {
+          onSnapshot(f) { sb.from('settings').select('value').eq('key', id).maybeSingle().then(({ data }) => f({ exists: !!data, data: () => data && data.value })); return () => {}; },
+          async set(v) { const { error } = await sb.from('settings').upsert({ key: id, value: v }); fail(error); },
+        };
+        return {
+          async update(patch) {
+            const next = { ...(rows.get(id) || {}), ...patch };
+            const { error } = await sb.from('bookings').update({ data: next, updated_at: new Date().toISOString() }).eq('id', id); fail(error);
+            rows.set(id, next); emit();
+          },
+          async set(data) { const { error } = await sb.from('bookings').insert({ id, data }); fail(error); rows.set(id, data); emit(); },
+          async delete() { const { error } = await sb.from('bookings').delete().eq('id', id); fail(error); rows.delete(id); emit(); },
+        };
+      },
+      collection() {
+        return {
+          onSnapshot(f, onErr) { subs.push(f); load().catch(e => onErr && onErr(e)); return () => {}; },
+          async add(data) { const { data: r, error } = await sb.from('bookings').insert({ data }).select('id').single(); fail(error); rows.set(r.id, data); emit(); return { id: r.id }; },
+        };
+      },
+    };
+  }
+
+  async function boot() {
+    if (booted) return; booted = true;
+    gate('Den Control', 'Loading bookings…');
+    db = makeStore();
+    db.collection('bookings').onSnapshot(snap => {
+      haveB = true;
+      bookings = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      showApp(); render(); openPendingLink();
+    }, err => gate('Could not read bookings', authWord(err), null, true));
+    db.doc('settings/payment').onSnapshot(s => { upi = (s.exists && s.data().upi) || DEFAULT_UPI; });
+  }
+  function showApp() { $('ad-gate').hidden = true; $('ad-app').hidden = false; }
+  /* the public board works its busy hours out from bookings in the database (busy_slots), so nothing to sync */
+  function reconcileSlots() {}
+
+  /* ---------------- writes ---------------- */
+  async function save(id, patch) { if (id) await db.doc('bookings/' + id).update(patch); else return (await db.collection('bookings').add(patch)).id; }
+  const byId = id => bookings.find(b => b.id === id);
+
+  /* ---------------- render ---------------- */
+  function render() { if (!haveB) return; renderToday(); renderBookings(); renderReports(); tick(); }
+
+  function tileLive(st, p) {
+    const segs = segsOf(p), now = segs[segs.length - 1].players, gNow = !!segs[segs.length - 1].gta6, nb = nextBookingOn(st.id, 15);
+    const playersCtl = st.kind === 'pc' ? '' : `<div class="ad-seg" role="group" aria-label="Players on ${st.short} now">${[1, 2, 3].map(n =>
+      `<button type="button" data-act="players" data-id="${p.id}" data-n="${n}" aria-pressed="${now === n}">${plural(n, 'player')}</button>`).join('')}</div>
+      <div class="ad-seg"><button type="button" data-act="gta6" data-id="${p.id}" aria-pressed="${gNow}">${gNow ? 'GTA 6 on · tap for other games' : 'Playing GTA 6? Tap'}</button></div>`;
+    return `<article class="ad-tile ad-tile--playing" data-tile="${p.id}">
+      <div class="ad-tile__head"><h3>${st.short}</h3><span class="ad-pill ad-pill--playing">Playing</span></div>
+      <p><span class="ad-who">${esc(p.name || 'Walk-in')}</span> · started ${clockLabel(p.startedAt)}</p>
+      <div class="ad-cd" data-cd="${p.id}">0:00:00</div>
+      <div class="ad-so-far"><span class="ad-note">So far${segs.length > 1 ? ` · changed ${segs.length - 1}×` : ''}</span><b data-sofar="${p.id}">${money(totalOf(p))}</b></div>
+      ${st.kind === 'pc' ? '' : `<p class="ad-note" data-step="${p.id}"></p>`}
+      ${playersCtl}
+      ${segs.length > 1 ? `<button class="ad-btn ad-btn--sm ad-btn--quiet" type="button" data-act="undo" data-id="${p.id}" data-until="${segs[segs.length - 1].at + MIN}">Undo last change</button>` : ''}
+      ${p.bookedEndsAt ? `<p class="ad-note" data-booked="${p.id}">Booked till ${clockLabel(p.bookedEndsAt)}</p>` : ''}
+      ${nb && nb.id !== p.id ? `<p class="ad-note ad-note--hot">${esc(nb.name || 'A booking')} booked at ${hourLabel(nb.start)}</p>` : ''}
+      <div class="ad-tile__acts"><button class="ad-btn ad-btn--go" type="button" data-act="end" data-id="${p.id}">End &amp; show bill</button></div></article>`;
+  }
+
+  function renderToday() {
+    const today = denNow().date, now = Date.now();
+    const todays = bookings.filter(b => b.date === today);
+    const earned = todays.filter(b => b.status === 'done').reduce((a, b) => a + (b.total || 0), 0);
+    const playing = bookings.filter(b => b.status === 'playing');
+    const unpaid = bookings.filter(b => b.status === 'unpaid').sort((a, b) => (a.endedAt || 0) - (b.endedAt || 0));
+    const requests = bookings.filter(b => b.status === 'requested' && b.date >= today).sort((a, b) => bStartMs(a) - bStartMs(b));
+    const next = todays.filter(b => b.status === 'confirmed' && bStartMs(b) > now).sort((a, b) => bStartMs(a) - bStartMs(b))[0];
+    const paidCount = todays.filter(b => b.status === 'done').length;
+    $('ad-strip').innerHTML = [
+      ['Earned today', money(earned), `${plural(paidCount, 'session')} paid${unpaid.length ? ` · ${unpaid.length} unpaid` : ''}`],
+      ['Playing now', `${playing.length} of 4`, playing.length ? playing.map(b => stationOf(b.station).short).join(', ') : 'All stations free'],
+      ['Requests', String(requests.length), requests.length ? 'Waiting for your reply' : 'Nothing waiting'],
+      ['Next up', next ? hourLabel(next.start) : '—', next ? `${esc(next.name || 'Guest')} · ${stationOf(next.station).short}` : 'No more bookings today'],
+    ].map(([l, v, s]) => `<div class="ad-stat"><span>${l}</span><b>${v}</b><small>${s}</small></div>`).join('');
+
+    $('ad-tiles').innerHTML = STATIONS.map(st => {
+      const p = playing.find(b => b.station === st.id);
+      if (p) return tileLive(st, p);
+      const upcoming = todays.filter(b => b.station === st.id && b.status === 'confirmed' && istMs(b.date, b.start) + b.hours * HOUR > now).sort((a, b) => bStartMs(a) - bStartMs(b));
+      const due = upcoming.find(b => bStartMs(b) - now <= 15 * MIN);
+      if (due) return `<article class="ad-tile ad-tile--due">
+          <div class="ad-tile__head"><h3>${st.short}</h3><span class="ad-pill ad-pill--confirmed">Due ${hourLabel(due.start)}</span></div>
+          <p><span class="ad-who">${esc(due.name || 'Guest')}</span>${playersText(due)} · booked ${plural(due.hours, 'hr')}</p>
+          <p style="color:var(--muted)">${esc(due.phone || '')}</p>
+          <div class="ad-tile__acts"><button class="ad-btn ad-btn--sm ad-btn--go" type="button" data-act="checkin" data-id="${due.id}">Check in</button><button class="ad-btn ad-btn--sm ad-btn--danger" type="button" data-act="noshow" data-id="${due.id}">No-show</button></div></article>`;
+      const nx = upcoming[0];
+      return `<article class="ad-tile">
+          <div class="ad-tile__head"><h3>${st.short}</h3><span class="ad-pill ad-pill--free">Free</span></div>
+          <p>${nx ? `Next: <span class="ad-who">${esc(nx.name || 'Guest')}</span> at ${hourLabel(nx.start)}` : 'No more bookings today'}</p>
+          <div class="ad-tile__acts"><button class="ad-btn ad-btn--go" type="button" data-act="walkin" data-station="${st.id}">Start walk-in</button></div></article>`;
+    }).join('');
+
+    $('ad-unpaid-wrap').hidden = !unpaid.length;
+    $('ad-unpaid-count').textContent = unpaid.length ? `${money(unpaid.reduce((a, b) => a + (b.total || 0), 0))} to collect` : '';
+    $('ad-unpaid').innerHTML = unpaid.map(b => rowHtml(b, 'today')).join('');
+    $('ad-req-count').textContent = requests.length ? `${requests.length} waiting` : '';
+    $('ad-requests').innerHTML = requests.length ? requests.map(b => rowHtml(b, 'today')).join('') : '<li class="ad-empty">No requests waiting. When a customer books on WhatsApp, tap + Booking and paste their message.</li>';
+    const rest = todays.filter(b => b.status === 'confirmed' && istMs(b.date, b.start) + b.hours * HOUR > now).sort((a, b) => bStartMs(a) - bStartMs(b));
+    $('ad-schedule').innerHTML = rest.length ? rest.map(b => rowHtml(b, 'today')).join('') : '<li class="ad-empty">No more confirmed bookings today.</li>';
+  }
+
+  function confirmText(b) { return `Confirmed! ${stationOf(b.station).name}${playersText(b)}, ${whenText(b)}. About ${money(b.total)}, pay at the counter. See you at Pixel Den, Bineka Tiraha!`; }
+  function freeStarts(b) {
+    const out = [];
+    const n = denNow(), first = b.date === n.date ? Math.max(OPEN, n.hour + 1) : OPEN;
+    for (let h = first; h + b.hours <= CLOSE; h++) { const c = { ...b, start: h, startedAt: null, endsAt: null, endedAt: null, status: 'confirmed' }; if (!clashWith(c, b.id, ['confirmed', 'playing'])) out.push(hourLabel(h)); }
+    return out;
+  }
+  function declineText(b) {
+    const f = freeStarts(b);
+    return `Sorry ${b.name || ''}, we can't take your booking for ${stationOf(b.station).name}, ${whenText(b)}.${f.length ? ` Free start times that day: ${f.slice(0, 6).join(', ')}. Reply with one and we'll book it.` : ' Reply with another day and we will check.'}`.replace(/\s+/g, ' ');
+  }
+  function cancelConfirmedText(b) { return `Hi ${b.name || ''}, your Pixel Den booking for ${stationOf(b.station).name}, ${whenText(b)} has been cancelled. Reply here if you want another time.`.replace(/\s+/g, ' '); }
+
+  /* one booking as a row; `where` is 'today' or 'bookings' (Edit shows only on the Bookings tab) */
+  function rowHtml(b, where) {
+    const st = stationOf(b.station), hasPhone = validPhone(b.phone);
+    const link = (act, cls, text, msg) => hasPhone
+      ? `<a class="ad-btn ad-btn--sm ${cls}" href="${waTo(b.phone, msg)}" target="_blank" rel="noopener" data-act="${act}" data-id="${b.id}">${text}</a>`
+      : `<button class="ad-btn ad-btn--sm ${cls}" type="button" data-act="${act}" data-id="${b.id}">${text}</button>`;
+    const acts = [];
+    if (b.status === 'requested') acts.push(link('confirm', 'ad-btn--wa', 'Confirm', confirmText(b)), link('cancel', 'ad-btn--danger', 'Cancel', declineText(b)));
+    if (b.status === 'confirmed') acts.push(`<button class="ad-btn ad-btn--sm ad-btn--go" type="button" data-act="checkin" data-id="${b.id}">Check in</button>`,
+      `<button class="ad-btn ad-btn--sm" type="button" data-act="noshow" data-id="${b.id}">No-show</button>`, link('cancel', 'ad-btn--danger', 'Cancel', cancelConfirmedText(b)));
+    if (where === 'bookings' && ['requested', 'confirmed'].includes(b.status)) acts.push(`<button class="ad-btn ad-btn--sm ad-btn--quiet" type="button" data-act="edit" data-id="${b.id}">Edit</button>`);
+    if (b.status === 'playing') acts.push(`<button class="ad-btn ad-btn--sm ad-btn--go" type="button" data-act="end" data-id="${b.id}">End &amp; show bill</button>`);
+    if (b.status === 'unpaid') acts.push(`<button class="ad-btn ad-btn--sm ad-btn--go" type="button" data-act="bill" data-id="${b.id}">Open bill</button>`);
+    if (['done', 'noshow', 'cancelled'].includes(b.status)) acts.push(`<button class="ad-btn ad-btn--sm ad-btn--quiet ad-btn--danger" type="button" data-act="delete" data-id="${b.id}">Delete</button>`);
+    if (b.status === 'done') acts.push(`<button class="ad-btn ad-btn--sm ad-btn--quiet" type="button" data-act="bill" data-id="${b.id}">View bill</button>`);
+    const ran = isLiveOrEnded(b);
+    const when = ran ? `${clockLabel(b.startedAt)}–${b.status === 'playing' ? 'now' : clockLabel(bEndMs(b))}` : `${hourLabel(b.start)}–${hourLabel(b.start + b.hours)}`;
+    const paid = b.status === 'done' ? ` · ${b.paidBy === 'upi' ? 'UPI' : 'Cash'}` : '';
+    const nowPlayers = ran ? segsOf(b).slice(-1)[0].players : b.players;
+    return `<li class="ad-row">
+      <div class="ad-row__when">${when}<small>${dayLabel(b.date).short}</small></div>
+      <div class="ad-row__who"><b>${esc(b.name || (b.source === 'walkin' ? 'Walk-in' : 'Guest'))}</b> · ${st.short}${playersText(b, nowPlayers)}<small>${esc(b.phone ? phoneDigits(b.phone).replace(/(\d{5})(\d{5})/, '$1 $2') : 'No number')}${b.game ? ' · ' + esc(b.game) : ''}${b.note ? ' · ' + esc(b.note) : ''}${b.bookingCode ? ` · <span class="ad-pill ad-pill--confirmed" style="padding:2px 6px">Website ${esc(b.bookingCode.toUpperCase())}</span>` : ''}</small></div>
+      <div class="ad-row__side"><b>${money(totalOf(b))}</b><span class="ad-pill ad-pill--${b.status}">${STATUS_WORD[b.status] || b.status}${paid}</span></div>
+      <div class="ad-row__acts">${acts.join('')}</div></li>`;
+  }
+
+  function renderBookings() {
+    const q = ui.q.trim().toLowerCase(), qd = q.replace(/\D/g, '');
+    const dl = dayLabel(ui.day);
+    $('ad-day-label').textContent = dl.rel ? `${dl.rel} · ${dl.long.split(', ')[1]}` : dl.long;
+    ['ad-day-prev', 'ad-day-next', 'ad-day-today'].forEach(id => $(id).disabled = !!q);
+    let list = q ? bookings.filter(b => (b.name || '').toLowerCase().includes(q) || (qd.length >= 3 && phoneDigits(b.phone).includes(qd))) : bookings.filter(b => b.date === ui.day);
+    const counts = {}; list.forEach(b => counts[b.status] = (counts[b.status] || 0) + 1);
+    $('ad-chips').innerHTML = ['all', 'requested', 'confirmed', 'playing', 'unpaid', 'done', 'noshow', 'cancelled'].map(s =>
+      `<button class="ad-chip" type="button" data-status="${s}" aria-pressed="${ui.status === s}">${s === 'all' ? 'All' : STATUS_WORD[s]} ${s === 'all' ? list.length : (counts[s] || 0)}</button>`).join('');
+    if (ui.status !== 'all') list = list.filter(b => b.status === ui.status);
+    list.sort((a, b) => q ? (b.date.localeCompare(a.date) || bStartMs(a) - bStartMs(b)) : (bStartMs(a) - bStartMs(b) || a.station.localeCompare(b.station)));
+    $('ad-blist').innerHTML = list.length ? list.map(b => rowHtml(b, 'bookings')).join('') : `<li class="ad-empty">${q ? 'No booking matches that name or number.' : 'No bookings on this day yet. Tap + Booking to add one.'}</li>`;
+  }
+
+  const billedHours = b => b.billedMin ? b.billedMin / 60 : (b.hours || 0);
+  function renderReports() {
+    const today = denNow().date, from = addDays(today, -(ui.range - 1));
+    $('ad-range').innerHTML = [[1, 'Today'], [7, 'Last 7 days'], [30, 'Last 30 days']].map(([d, l]) => `<button class="ad-chip" type="button" data-range="${d}" aria-pressed="${ui.range === d}">${l}</button>`).join('');
+    const inRange = bookings.filter(b => b.date >= from && b.date <= today);
+    const done = inRange.filter(b => b.status === 'done'), unpaid = inRange.filter(b => b.status === 'unpaid');
+    const earned = done.reduce((a, b) => a + (b.total || 0), 0);
+    const hours = done.reduce((a, b) => a + billedHours(b), 0);
+    const noshow = inRange.filter(b => b.status === 'noshow').length;
+    const occ = hours / (STATIONS.length * (CLOSE - OPEN) * ui.range);
+    $('ad-rep').innerHTML = [['Earned', money(earned)], ['Sessions', done.length], ['Hours played', +hours.toFixed(1)], ['Unpaid', unpaid.length ? `${money(unpaid.reduce((a, b) => a + (b.total || 0), 0))}` : '₹0'], ['No-shows', noshow], ['Stations busy', Math.round(occ * 100) + '%']]
+      .map(([l, v]) => `<div class="ad-stat"><span>${l}</span><b>${v}</b></div>`).join('');
+    const per = STATIONS.map(s => ({ s, v: done.filter(b => b.station === s.id).reduce((a, b) => a + (b.total || 0), 0), n: done.filter(b => b.station === s.id).length }));
+    const max = Math.max(1, ...per.map(p => p.v));
+    $('ad-bars').innerHTML = per.map(p => `<li tabindex="0" data-tip="${p.s.name}: ${money(p.v)} from ${plural(p.n, 'session')}"><span>${p.s.short}</span><span class="ad-track"><i style="width:${(p.v / max) * 100}%"></i></span><b>${money(p.v)}</b></li>`).join('');
+    const cash = done.filter(b => b.paidBy !== 'upi'), upiP = done.filter(b => b.paidBy === 'upi');
+    $('ad-paid').innerHTML = [['Cash', cash], ['UPI', upiP]].map(([l, a]) => `<div class="ad-stat"><span>${l}</span><b>${money(a.reduce((x, b) => x + (b.total || 0), 0))}</b><small>${plural(a.length, 'session')}</small></div>`).join('');
+    const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], grid = days.map(() => Array(CLOSE - OPEN).fill(0));
+    inRange.filter(b => ['done', 'unpaid', 'playing'].includes(b.status)).forEach(b => {
+      const wd = (new Date(b.date + 'T12:00:00Z').getUTCDay() + 6) % 7;
+      coveredHours(b).forEach(h => grid[wd][h - OPEN]++);
+    });
+    const gmax = Math.max(0, ...grid.flat());
+    const lvl = v => !v ? 0 : gmax <= 1 ? 4 : Math.min(4, 1 + Math.floor((v - 1) / Math.max(1, (gmax - 1) / 3.999)));
+    $('ad-heat').innerHTML = `<table><thead><tr><th scope="col"><span class="sr-only">Day</span></th>${Array.from({ length: CLOSE - OPEN }, (_, i) => `<th scope="col">${hourLabel(OPEN + i).replace(' noon', '').replace(' PM', 'p')}</th>`).join('')}</tr></thead><tbody>${
+      days.map((d, i) => `<tr><th scope="row">${d}</th>${grid[i].map((v, j) => `<td tabindex="0" data-l="${lvl(v)}" data-tip="${d} ${hourLabel(OPEN + j)}: ${plural(v, 'session')}" aria-label="${d} ${hourLabel(OPEN + j)}: ${plural(v, 'session')}">${v}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+  }
+
+  /* ---------------- live clocks and alerts ---------------- */
+  function beep() {
+    if (!ui.soundOn || !ui.audio) return;
+    const o = ui.audio.createOscillator(), g = ui.audio.createGain(); o.frequency.value = 880; o.connect(g); g.connect(ui.audio.destination);
+    g.gain.setValueAtTime(.2, ui.audio.currentTime); g.gain.exponentialRampToValueAtTime(.001, ui.audio.currentTime + .6); o.start(); o.stop(ui.audio.currentTime + .6);
+  }
+  function tick() {
+    if (admin.hidden || !haveB) return;
+    const now = Date.now(); let alert = null;
+    $('ad-clock').textContent = clockLabel(now) + ' IST';
+    bookings.filter(b => b.status === 'playing').forEach(b => {
+      const el = Math.max(0, now - b.startedAt), h = Math.floor(el / HOUR), m = Math.floor((el % HOUR) / MIN), s = Math.floor((el % MIN) / 1e3);
+      const cd = document.querySelector(`[data-cd="${b.id}"]`), so = document.querySelector(`[data-sofar="${b.id}"]`), tile = document.querySelector(`[data-tile="${b.id}"]`);
+      if (cd) cd.textContent = `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      if (so) so.textContent = money(totalOf(b));
+      const stepEl = document.querySelector(`[data-step="${b.id}"]`);
+      if (stepEl) { const bl = billSessions(b, now), left = 5 - Math.floor(((now - b.startedAt) % (5 * MIN)) / MIN); stepEl.textContent = `This 5 min charged at ${bl.nowStep} · next step in ${left} min`; }
+      const undo = document.querySelector(`[data-act="undo"][data-id="${b.id}"]`); if (undo) undo.hidden = now > +undo.dataset.until;
+      const st = stationOf(b.station).short, nb = nextBookingOn(b.station, 5);
+      const bookedNear = b.bookedEndsAt && Math.abs(b.bookedEndsAt - now) <= 5 * MIN;
+      const bookedOver = b.bookedEndsAt && now > b.bookedEndsAt + 5 * MIN;
+      const clashSoon = nb && nb.id !== b.id;
+      if (tile) { tile.classList.toggle('ad-tile--warn', !!(bookedNear || clashSoon)); tile.classList.toggle('ad-tile--over', !!bookedOver); }
+      const key = bookedNear || bookedOver ? 'booked' : clashSoon ? 'clash' : '';
+      if (key) {
+        alert = alert || (key === 'clash' ? `⏰ ${st}: ${nb.name || 'booking'} at ${hourLabel(nb.start)}` : `⏰ ${st}: booked time ${bookedOver ? 'over' : 'ending'}`);
+        if (ui.alerted.get(b.id) !== key) { ui.alerted.set(b.id, key); beep(); }
+      }
+    });
+    document.title = alert || 'Den Control · Pixel Den';
+  }
+  setInterval(tick, 1000);
+  setInterval(() => {
+    if (admin.hidden || !haveB) return;
+    const h = denNow().hour; if (h !== ui.hour) { ui.hour = h; reconcileSlots(); }
+    if (!document.querySelector('dialog[open]')) renderToday();
+  }, 60e3);
+
+  /* ---------------- actions ---------------- */
+  const pendingDelete = new Map();
+  admin.addEventListener('click', async e => {
+    const t = e.target.closest('[data-act],[data-tab],[data-status],[data-range]'); if (!t || !admin.contains(t) || t.closest('dialog')) return;
+    if (t.dataset.tab) return switchTab(t.dataset.tab);
+    if (t.dataset.status) { ui.status = t.dataset.status; return renderBookings(); }
+    if (t.dataset.range) { ui.range = +t.dataset.range; return renderReports(); }
+    const b = byId(t.dataset.id), act = t.dataset.act;
+    try {
+      if (act === 'walkin') return openWalkin(t.dataset.station);
+      if (!b) return;
+      if (act === 'confirm') {
+        const c = clashWith({ ...b, status: 'confirmed' }, b.id, ['confirmed', 'playing']);
+        if (c) { e.preventDefault(); return flash(t, `Taken by ${c.name || 'a booking'}`); }
+        await save(b.id, { status: 'confirmed' });
+      }
+      if (act === 'cancel') await save(b.id, { status: 'cancelled' });
+      if (act === 'checkin') {
+        const now = Date.now();
+        await save(b.id, { status: 'playing', startedAt: now, segments: [{ players: isPc(b.station) ? 1 : (b.players || 1), gta6: !isPc(b.station) && isGta6(b.game), at: now }], bookedEndsAt: istMs(b.date, b.start + b.hours), endsAt: null, extras: b.extras || [], discount: b.discount || 0 });
+      }
+      if (act === 'noshow') await save(b.id, { status: 'noshow' });
+      if (act === 'players') {
+        const n = +t.dataset.n, segs = segsOf(b), last = segs[segs.length - 1], now = Date.now();
+        if (last.players === n) return;
+        segs.push({ players: n, gta6: !!last.gta6, at: now });
+        await save(b.id, { segments: segs, players: n });
+      }
+      if (act === 'gta6') {
+        const segs = segsOf(b), last = segs[segs.length - 1];
+        segs.push({ players: last.players || 1, gta6: !last.gta6, at: Date.now() });
+        await save(b.id, { segments: segs });
+      }
+      if (act === 'undo') {
+        const segs = segsOf(b); if (segs.length < 2) return;
+        segs.pop(); await save(b.id, { segments: segs, players: segs[segs.length - 1].players });
+      }
+      if (act === 'end') {
+        const now = Date.now(), bill = billSessions(b, now);
+        await save(b.id, { status: 'unpaid', endedAt: now, billedMin: bill.billedMin, total: Math.max(0, bill.play + extrasSum(b) - (b.discount || 0)) });
+        ui.alerted.delete(b.id);
+        return openBill({ ...(byId(b.id) || b), status: 'unpaid', endedAt: now, billedMin: bill.billedMin });
+      }
+      if (act === 'bill') return openBill(b);
+      if (act === 'edit') return openBooking(b);
+      if (act === 'delete') {
+        if (pendingDelete.get(b.id)) { pendingDelete.delete(b.id); await db.doc('bookings/' + b.id).delete(); return; }
+        pendingDelete.set(b.id, true); t.textContent = 'Tap again to delete'; t.classList.add('ad-confirm-del');
+        setTimeout(() => { pendingDelete.delete(b.id); if (t.isConnected) { t.textContent = 'Delete'; t.classList.remove('ad-confirm-del'); } }, 4000);
+      }
+    } catch (err) { flash(t, 'Did not save. Try again.'); }
+  });
+  function flash(btn, text) { const old = btn.textContent; btn.textContent = text; btn.setAttribute('aria-disabled', 'true'); btn.style.pointerEvents = 'none'; setTimeout(() => { if (btn.isConnected) { btn.textContent = old; btn.removeAttribute('aria-disabled'); btn.style.pointerEvents = ''; } }, 2600); }
+
+  function switchTab(tab) {
+    ui.tab = tab;
+    document.querySelectorAll('.ad-tab').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === tab)));
+    ['today', 'bookings', 'reports'].forEach(x => $('ad-' + x).hidden = x !== tab);
+  }
+  $('ad-day-prev').addEventListener('click', () => { ui.day = addDays(ui.day, -1); renderBookings(); });
+  $('ad-day-next').addEventListener('click', () => { ui.day = addDays(ui.day, 1); renderBookings(); });
+  $('ad-day-today').addEventListener('click', () => { ui.day = denNow().date; renderBookings(); });
+  $('ad-search').addEventListener('input', e => { ui.q = e.target.value; renderBookings(); });
+  $('ad-sound').addEventListener('click', e => {
+    ui.soundOn = !ui.soundOn;
+    try { if (ui.soundOn && !ui.audio) ui.audio = new (window.AudioContext || window.webkitAudioContext)(); ui.audio?.resume(); } catch { ui.soundOn = false; }
+    e.currentTarget.setAttribute('aria-pressed', String(ui.soundOn)); e.currentTarget.textContent = ui.soundOn ? '🔊 On' : '🔈 Off';
+    if (ui.soundOn) beep();
+  });
+
+  /* dialogs */
+  function openDialog(d) { if (d.showModal) { try { d.showModal(); return; } catch {} } d.setAttribute('open', ''); }
+  function closeDialog(d) { if (d.close) d.close(); else d.removeAttribute('open'); }
+  document.querySelectorAll('.ad-sheet [data-close]').forEach(b => b.addEventListener('click', () => closeDialog(b.closest('dialog'))));
+
+  const fill = (sel, items) => { sel.replaceChildren(...items.map(([v, l]) => new Option(l, v))); };
+  fill($('ad-f-station'), STATIONS.map(s => [s.id, s.name]));
+  fill($('ad-f-start'), Array.from({ length: CLOSE - OPEN }, (_, i) => [OPEN + i, hourLabel(OPEN + i)]));
+  fill($('ad-f-hours'), [1, 2, 3, 4, 5].map(h => [h, `${h} hour${h > 1 ? 's' : ''}`]));
+
+  /* new / edit booking (online bookings arrive as WhatsApp messages: paste, check, save) */
+  let editing = null;
+  let linkCode = null;
+  function openBooking(b, fromLinkCode) {
+    linkCode = fromLinkCode || null;
+    editing = b && !linkCode ? b.id : null;
+    $('ad-bk-h').textContent = linkCode ? `Website booking · ${linkCode.toUpperCase()}` : b ? 'Edit booking' : 'New booking';
+    $('ad-paste').value = ''; $('ad-parse-msg').textContent = ''; $('ad-bk-err').textContent = '';
+    $('ad-paste-f').hidden = !!b;
+    $('ad-bk-save').textContent = linkCode ? 'Add booking' : 'Save booking';
+    const already = linkCode && byId('w_' + linkCode);
+    $('ad-bk-note').hidden = !already; $('ad-bk-show').hidden = !already; $('ad-bk-save').hidden = !!already;
+    if (already) $('ad-bk-note').textContent = `Already added · ${STATUS_WORD[already.status] || already.status}. Nothing new to save.`;
+    const n = denNow();
+    $('ad-f-date').value = b ? b.date : n.date; $('ad-f-station').value = b ? b.station : 'ps5-1';
+    $('ad-f-start').value = b ? b.start : Math.min(CLOSE - 1, Math.max(OPEN, n.hour + 1)); $('ad-f-hours').value = b ? b.hours : 1;
+    $('ad-f-players').value = b ? b.players : 1; $('ad-f-source').value = b ? b.source || 'whatsapp' : 'whatsapp';
+    $('ad-f-name').value = b ? b.name || '' : ''; $('ad-f-phone').value = b ? b.phone || '' : ''; $('ad-f-game').value = b ? b.game || '' : '';
+    $('ad-f-note').value = b ? b.note || '' : ''; $('ad-f-status').value = b && b.status === 'requested' ? 'requested' : 'confirmed';
+    bkTotal(); openDialog($('ad-bk')); (linkCode ? $('ad-bk-save').hidden ? $('ad-bk-show') : $('ad-bk-save') : b ? $('ad-f-name') : $('ad-paste')).focus();
+  }
+  function bkTotal() {
+    const pc = isPc($('ad-f-station').value); $('ad-f-players').disabled = pc; if (pc) $('ad-f-players').value = 1;
+    const r = rateFor($('ad-f-station').value, +$('ad-f-players').value, isGta6($('ad-f-game').value));
+    $('ad-bk-total').textContent = `About ${money(r)}/hr × ${$('ad-f-hours').value} = ${money(r * $('ad-f-hours').value)}`;
+  }
+  ['ad-f-station', 'ad-f-players', 'ad-f-hours'].forEach(id => $(id).addEventListener('change', bkTotal));
+  $('ad-f-game').addEventListener('input', bkTotal);
+  $('ad-new-booking').addEventListener('click', () => openBooking(null));
+  $('ad-bk-show').addEventListener('click', () => { const x = byId('w_' + linkCode); closeDialog($('ad-bk')); if (x) { ui.day = x.date; ui.q = ''; $('ad-search').value = ''; ui.status = 'all'; switchTab('bookings'); renderBookings(); } });
+
+  /* reads the message the public site writes; tolerant of edits a customer may make */
+  function parseMessage(text) {
+    const t = text.replace(/\r/g, ''), out = {};
+    const st = t.match(/PS5\s*Station\s*(\d)|RTX\s*Gaming\s*PC|\bPC\b/i);
+    if (st) out.station = st[1] ? `ps5-${st[1]}` : 'pc';
+    const pl = t.match(/(\d)\s*players?/i); if (pl) out.players = +pl[1];
+    const toH = s => { s = s.trim().toLowerCase(); if (s.includes('noon')) return 12; const m = s.match(/(\d{1,2})(?::\d{2})?\s*(am|pm)/); if (!m) return null; let h = +m[1] % 12; if (m[2] === 'pm') h += 12; return h; };
+    const tm = t.match(/(12\s*noon|\d{1,2}(?::\d{2})?\s*[ap]m)\s*(?:to|-|–)\s*(12\s*noon|\d{1,2}(?::\d{2})?\s*[ap]m)/i);
+    if (tm) { out.start = toH(tm[1]); const end = toH(tm[2]); if (out.start != null && end != null && end > out.start) out.hours = end - out.start; }
+    const hr = t.match(/\((\d)\s*hr/i); if (hr) out.hours = +hr[1];
+    const months = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+    const dm = t.match(/(\d{1,2})\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*/i);
+    if (dm) {
+      const today = denNow().date, y = +today.slice(0, 4), mi = months.indexOf(dm[2].toLowerCase());
+      let iso = `${y}-${String(mi + 1).padStart(2, '0')}-${String(+dm[1]).padStart(2, '0')}`;
+      if (iso < addDays(today, -1)) iso = `${y + 1}${iso.slice(4)}`;
+      out.date = iso;
+    } else if (/\btoday\b/i.test(t)) out.date = denNow().date; else if (/\btomorrow\b/i.test(t)) out.date = addDays(denNow().date, 1);
+    const nm = t.match(/Name:\s*(.+)/i); if (nm) out.name = nm[1].trim();
+    const ph = t.match(/(?:Mobile|Phone|Number):\s*([\d\s+-]{10,})/i); if (ph) out.phone = phoneDigits(ph[1]);
+    const gm = t.match(/Game:\s*(.+)/i); if (gm) out.game = gm[1].trim();
+    return out;
+  }
+  $('ad-parse').addEventListener('click', () => {
+    const p = parseMessage($('ad-paste').value), got = [];
+    const set = (id, v, label) => { if (v != null && v !== '') { $(id).value = v; got.push(label); } };
+    set('ad-f-date', p.date, 'date'); set('ad-f-station', p.station, 'station'); set('ad-f-start', p.start, 'time'); set('ad-f-hours', p.hours, 'hours');
+    set('ad-f-players', p.players, 'players'); set('ad-f-name', p.name, 'name'); set('ad-f-phone', p.phone, 'mobile'); set('ad-f-game', p.game, 'game');
+    $('ad-f-source').value = 'whatsapp'; $('ad-f-status').value = 'requested';
+    const msg = $('ad-parse-msg'); msg.className = 'ad-msg ' + (got.length ? 'ad-msg--ok' : 'ad-msg--err');
+    msg.textContent = got.length ? `Filled: ${got.join(', ')}. Check it, then save.` : 'Could not read that message. Fill the fields by hand.';
+    bkTotal();
+  });
+  $('ad-bk-save').addEventListener('click', async () => {
+    const err = $('ad-bk-err'), btn = $('ad-bk-save');
+    const b = { date: $('ad-f-date').value, station: $('ad-f-station').value, start: +$('ad-f-start').value, hours: +$('ad-f-hours').value, players: +$('ad-f-players').value,
+      source: $('ad-f-source').value, name: $('ad-f-name').value.trim(), phone: phoneDigits($('ad-f-phone').value), game: $('ad-f-game').value.trim(), note: $('ad-f-note').value.trim(), status: $('ad-f-status').value };
+    if (!b.date) return err.textContent = 'Pick a date.';
+    if (!b.name) { $('ad-f-name').focus(); return err.textContent = 'Write the customer’s name.'; }
+    if (b.phone && !validPhone(b.phone)) { $('ad-f-phone').focus(); return err.textContent = 'The mobile number needs 10 digits, starting 6 to 9.'; }
+    if (b.start + b.hours > CLOSE) return err.textContent = `That runs past 9 PM. Pick ${plural(CLOSE - b.start, 'hour')} or an earlier start.`;
+    if (b.status === 'confirmed') { const c = clashWith(b, editing, ['confirmed', 'playing']); if (c) return err.textContent = `${stationOf(b.station).name} already has ${c.name || 'a booking'} at that time. Save it as Requested, or pick another time.`; }
+    if (isPc(b.station)) b.players = 1;
+    b.rate = rateFor(b.station, b.players, isGta6(b.game)); b.total = b.rate * b.hours;
+    btn.disabled = true; err.textContent = '';
+    try {
+      if (editing) await save(editing, b);
+      else if (linkCode) {
+        if (byId('w_' + linkCode)) { btn.disabled = false; return openBooking({ ...b }, linkCode); }
+        await db.doc('bookings/w_' + linkCode).set({ ...b, source: 'website', bookingCode: linkCode, extras: [], discount: 0, createdAt: Date.now() });
+      }
+      else await save(null, { ...b, extras: [], discount: 0, createdAt: Date.now() });
+      closeDialog($('ad-bk')); ui.day = b.date;
+      if (!editing && b.status === 'requested') switchTab('today');
+      linkCode = null;
+    } catch { err.textContent = 'Did not save. Check the connection and try again.'; }
+    btn.disabled = false;
+  });
+
+  /* walk-in: name, mobile, starting players; nothing else. The clock runs until End. */
+  const wi = { station: 'ps5-1', players: 1, gta6: false };
+  function openWalkin(stationId) {
+    const busy = new Set(bookings.filter(b => b.status === 'playing').map(b => b.station));
+    fill($('ad-w-station'), STATIONS.map(s => [s.id, s.name + (busy.has(s.id) ? ' · playing' : '')]));
+    [...$('ad-w-station').options].forEach(o => o.disabled = busy.has(o.value));
+    wi.station = stationId && !busy.has(stationId) ? stationId : (STATIONS.find(s => !busy.has(s.id)) || STATIONS[0]).id;
+    wi.players = 1; wi.gta6 = false;
+    $('ad-w-station').value = wi.station; $('ad-w-station-f').hidden = !!stationId;
+    $('ad-wi-h').textContent = stationId ? `Walk-in · ${stationOf(stationId).short}` : 'Walk-in';
+    $('ad-w-name').value = ''; $('ad-w-phone').value = ''; $('ad-wi-err').textContent = '';
+    wiRender(); openDialog($('ad-wi')); $('ad-w-name').focus();
+  }
+  function wiRender() {
+    const pc = isPc(wi.station); if (pc) wi.players = 1;
+    $('ad-w-players-f').hidden = pc;
+    document.querySelectorAll('#ad-w-players button').forEach(x => x.setAttribute('aria-pressed', String(+x.dataset.p === wi.players)));
+    if (pc) wi.gta6 = false;
+    $('ad-w-gta6').setAttribute('aria-pressed', String(wi.gta6)); $('ad-w-gta6').textContent = wi.gta6 ? 'GTA 6 on · tap for other games' : 'Playing GTA 6? Tap';
+    $('ad-wi-total').textContent = `${money(rateFor(wi.station, wi.players, wi.gta6))}/hr now. Price shows when you end.`;
+  }
+  $('ad-w-station').addEventListener('change', e => { wi.station = e.target.value; wiRender(); });
+  $('ad-w-players').addEventListener('click', e => { const x = e.target.closest('[data-p]'); if (x) { wi.players = +x.dataset.p; wiRender(); } });
+  $('ad-w-gta6').addEventListener('click', () => { wi.gta6 = !wi.gta6; wiRender(); });
+  $('ad-new-walkin').addEventListener('click', () => openWalkin(null));
+  $('ad-wi-start').addEventListener('click', async () => {
+    const err = $('ad-wi-err'), now = Date.now(), n = denNow(now);
+    const name = $('ad-w-name').value.trim(), phone = phoneDigits($('ad-w-phone').value);
+    if (!name) { $('ad-w-name').focus(); return err.textContent = 'Write the customer’s name.'; }
+    if (phone && !validPhone(phone)) { $('ad-w-phone').focus(); return err.textContent = 'The mobile number needs 10 digits, or leave it empty.'; }
+    if (n.hour < OPEN - 1 || n.hour >= CLOSE) return err.textContent = 'The den is closed now (12 noon to 9 PM).';
+    if (bookings.some(b => b.status === 'playing' && b.station === wi.station)) return err.textContent = `${stationOf(wi.station).name} is already playing. Pick another station.`;
+    const soon = nextBookingOn(wi.station, 30);
+    if (soon) return err.textContent = `${stationOf(wi.station).name} has ${soon.name || 'a booking'} at ${hourLabel(soon.start)}. Check them in, or pick another station.`;
+    const players = isPc(wi.station) ? 1 : wi.players, gta6 = !isPc(wi.station) && wi.gta6;
+    $('ad-wi-start').disabled = true;
+    try {
+      await save(null, { date: n.date, station: wi.station, start: Math.round((n.hour + n.minute / 60) * 4) / 4, hours: 0, players, source: 'walkin', name, phone, game: gta6 ? 'GTA 6' : '', note: '',
+        status: 'playing', startedAt: now, segments: [{ players, gta6, at: now }], extras: [], discount: 0, rate: rateFor(wi.station, players, gta6), total: 0, createdAt: now });
+      closeDialog($('ad-wi')); switchTab('today');
+    } catch { err.textContent = 'Did not save. Try again.'; }
+    $('ad-wi-start').disabled = false;
+  });
+
+  /* bill: the complete bill from the clock, plus items and discount */
+  let billing = null;
+  function openBill(b) {
+    billing = { id: b.id, extras: [...(b.extras || [])], pay: b.paidBy || 'cash', snapshot: b };
+    $('ad-b-disc').value = b.discount || 0; $('ad-b-x-label').value = ''; $('ad-b-x-amt').value = ''; $('ad-bill-err').textContent = '';
+    $('ad-b-upi-id').value = upi; billCalc(); openDialog($('ad-bill'));
+  }
+  function billFor(b) {
+    if (isLiveOrEnded(b)) return billSessions(b, b.endedAt || Date.now());
+    const r = rateFor(b.station, b.players, isGta6(b.game));   // an old booking billed by its booked hours
+    return { lines: [{ players: b.players, from: istMs(b.date, b.start), to: istMs(b.date, b.start + b.hours), min: b.hours * 60, rate: r, amount: r * b.hours }], realMin: b.hours * 60, billedMin: b.hours * 60, play: r * b.hours, summary: `Booked ${plural(b.hours, 'hour')}` };
+  }
+  function billText(b, bill, total) {
+    const lines = ['*Pixel Den bill*', `${b.name || 'Walk-in'} · ${stationOf(b.station).name}`, `${dayLabel(b.date).long} · ${clockLabel(bill.lines[0].from)} – ${clockLabel(bill.lines[bill.lines.length - 1].to)}`, ''];
+    bill.lines.forEach(l => lines.push(`${modeLabel(b.station, l)} · ${clockLabel(l.from)}–${clockLabel(l.to)} · ${l.min} min × ${money(l.rate)}/hr = ${money(l.amount)}`));
+    lines.push(bill.summary);
+    billing.extras.forEach(x => lines.push(`${x.label}: ${money(x.amount)}`));
+    if (billing.disc) lines.push(`Discount: −${money(billing.disc)}`);
+    lines.push('', `*Total: ${money(total)}*`);
+    lines.push(billing.pay === 'upi' && upi ? `Pay by UPI to ${upi}\nupi://pay?pa=${encodeURIComponent(upi)}&pn=${encodeURIComponent(UPI_NAME)}&am=${total}&cu=INR&tn=Pixel%20Den%20gaming` : 'Pay in cash at the counter.');
+    lines.push('Thanks for playing at Pixel Den!');
+    return lines.join('\n');
+  }
+  function billCalc() {
+    const live = byId(billing.id), b = live && (live.endedAt || !billing.snapshot.endedAt) ? live : billing.snapshot; if (!b) return;
+    const bill = billFor(b), disc = Math.max(0, Math.round(+$('ad-b-disc').value || 0));
+    const items = billing.extras.reduce((a, x) => a + x.amount, 0), total = Math.max(0, bill.play + items - disc);
+    Object.assign(billing, { total, disc, billedMin: bill.billedMin });
+    const pcSt = isPc(b.station);
+    $('ad-b-receipt').innerHTML = `<div class="ad-receipt__head"><b>PIXEL DEN</b><span>${esc(b.name || 'Walk-in')}${validPhone(b.phone) ? ' · ' + phoneDigits(b.phone).replace(/(\d{5})(\d{5})/, '$1 $2') : ''}<br>${stationOf(b.station).name} · ${dayLabel(b.date).long}</span></div>
+      <table><thead><tr><th scope="col">${pcSt ? 'Station' : 'Players'}</th><th scope="col">Time</th><th scope="col">Min</th><th scope="col">Rate</th><th scope="col">Amount</th></tr></thead><tbody>${
+        bill.lines.map(l => `<tr><td>${pcSt ? 'PC' : l.players + (l.gta6 ? ' · GTA 6' : '')}</td><td>${clockLabel(l.from)}–${clockLabel(l.to)}</td><td>${l.min}</td><td>${money(l.rate)}/hr</td><td>${money(l.amount)}</td></tr>`).join('')}</tbody></table>
+      <p class="ad-receipt__sum">${bill.summary}</p>`;
+    $('ad-b-extras').innerHTML = billing.extras.map((x, i) => `<div class="ad-line"><span>${esc(x.label)}</span><span>${money(x.amount)} <button class="ad-btn ad-btn--sm ad-btn--quiet" type="button" data-rm="${i}" aria-label="Remove ${esc(x.label)}">×</button></span></div>`).join('');
+    $('ad-b-lines').innerHTML = `<div class="ad-line"><span>Play time</span><span>${money(bill.play)}</span></div>` +
+      (items ? `<div class="ad-line"><span>Items</span><span>${money(items)}</span></div>` : '') + (disc ? `<div class="ad-line"><span>Discount</span><span>−${money(disc)}</span></div>` : '');
+    $('ad-b-total').textContent = money(total);
+    document.querySelectorAll('#ad-b-pay button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.pay === billing.pay)));
+    const done = b.status === 'done';
+    $('ad-bill-h').textContent = done ? 'Bill · paid' : 'Bill';
+    $('ad-b-paid').hidden = done;
+    $('ad-b-upi').hidden = billing.pay !== 'upi';
+    $('ad-b-upi-set').hidden = !!upi;
+    $('ad-qr-amt').textContent = money(total); $('ad-qr-id').textContent = `UPI ID: ${upi}`;
+    $('ad-b-upi').querySelector('.ad-qr').hidden = upi !== DEFAULT_UPI;
+    $('ad-b-upi-wa').hidden = true;   // the full bill below carries the UPI line
+    $('ad-b-upi-msg').textContent = !upi ? 'Save your UPI ID once, and the bill you send includes it.' : `Show this QR to the customer, or send the bill on WhatsApp: it asks for ${money(total)} to ${upi}.`;
+    const send = $('ad-b-send');
+    send.hidden = !validPhone(b.phone);
+    if (validPhone(b.phone)) send.href = waTo(b.phone, billText(b, bill, total));
+  }
+  $('ad-b-disc').addEventListener('input', billCalc);
+  $('ad-b-x-add').addEventListener('click', () => {
+    const label = $('ad-b-x-label').value.trim(), amount = Math.round(+$('ad-b-x-amt').value || 0);
+    if (!label || amount <= 0) { $('ad-bill-err').textContent = 'Write the item and its price to add it.'; return; }
+    billing.extras.push({ label, amount }); $('ad-b-x-label').value = ''; $('ad-b-x-amt').value = ''; $('ad-bill-err').textContent = ''; billCalc(); $('ad-b-x-label').focus();
+  });
+  $('ad-b-extras').addEventListener('click', e => { const r = e.target.closest('[data-rm]'); if (r) { billing.extras.splice(+r.dataset.rm, 1); billCalc(); } });
+  $('ad-b-pay').addEventListener('click', e => { const p = e.target.closest('[data-pay]'); if (p) { billing.pay = p.dataset.pay; billCalc(); } });
+  $('ad-b-upi-save').addEventListener('click', async () => {
+    const v = $('ad-b-upi-id').value.trim();
+    if (!/^[\w.\-]{2,}@[a-zA-Z]{2,}$/.test(v)) { $('ad-b-upi-msg').textContent = 'A UPI ID looks like name@bank, for example pixelden@okaxis.'; return; }
+    try { await db.doc('settings/payment').set({ upi: v }); upi = v; billCalc(); } catch { $('ad-b-upi-msg').textContent = 'Did not save. Try again.'; }
+  });
+  /* "Pay later" keeps the items and discount on the unpaid session, so the price is never lost */
+  $('ad-bill').addEventListener('close', async () => {
+    const b = byId(billing?.id);
+    if (b && b.status === 'unpaid') { try { await save(b.id, { extras: billing.extras, discount: billing.disc, total: billing.total }); } catch {} }
+  });
+  $('ad-b-paid').addEventListener('click', async () => {
+    const b = byId(billing.id); if (!b) return;
+    $('ad-b-paid').disabled = true;
+    const now = Date.now(), patch = { status: 'done', extras: billing.extras, discount: billing.disc, total: billing.total, billedMin: billing.billedMin, paidBy: billing.pay, paidAt: now };
+    if (!b.endedAt && isLiveOrEnded(b)) patch.endedAt = now;
+    try { await save(b.id, patch); ui.alerted.delete(b.id); closeDialog($('ad-bill')); }
+    catch { $('ad-bill-err').textContent = 'Did not save. Try again.'; }
+    $('ad-b-paid').disabled = false;
+  });
+
+  route();
+  startAuth();
+})();
+</script>
+</body>
+</html>

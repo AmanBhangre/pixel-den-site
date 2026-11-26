@@ -1,0 +1,11 @@
+// Cloudflare Workers Builds runs `npx wrangler deploy` on every push to main.
+// The Worker serves the static files in ./public; the name must match the
+// Worker that pixeldenplay.in is attached to.
+{
+  "name": "flat-dust-a5cd",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./public",
+    "html_handling": "auto-trailing-slash"
+  }
+}
