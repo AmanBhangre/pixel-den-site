@@ -282,7 +282,7 @@ p { margin: 0; }
               <li><span>1 player</span><b>₹50<small>/hr</small></b></li>
               <li><span>2 players<small>₹40 each</small></span><b>₹80<small>/hr</small></b></li>
               <li><span>3 players<small>about ₹33 each</small></span><b>₹100<small>/hr</small></b></li>
-              <li><span>GTA 6<small>1 / 2 / 3 players</small></span><b>₹80 / ₹130 / ₹160<small>/hr</small></b></li>
+              <li><span>GTA 6<small>1 player only</small></span><b>₹80<small>/hr</small></b></li>
             </ul>
             <a class="btn btn--ghost" href="#book" data-pick="ps5-1">Book a PS5</a>
           </div>
@@ -355,7 +355,7 @@ p { margin: 0; }
         <li class="game"><h3>WWE 2K</h3><p><span>Wrestling</span><span>1–4 players</span></p></li>
         <li class="game"><h3>It Takes Two</h3><p><span>Co-op</span><span>2 players</span></p></li>
         <li class="game"><h3>A Way Out</h3><p><span>Split-screen story</span><span>2 players</span></p></li>
-        <li class="game"><h3>GTA 6</h3><p><span>Now playing</span><span>₹80 / ₹130 / ₹160 per hr</span></p></li>
+        <li class="game"><h3>GTA 6</h3><p><span>Now playing</span><span>₹80 per hr · 1 player</span></p></li>
         <li class="game game--soon"><h3>G29 wheel &amp; PS VR2</h3><p><span>Coming soon</span><span>Racing and VR</span></p></li>
       </ul>
     </div>
@@ -459,7 +459,7 @@ p { margin: 0; }
   const isPast = (d, h) => { const n = denNow(); return d < n.date || (d === n.date && h <= n.hour); };
   const free = (d, s, h) => h >= OPEN && h < CLOSE && !isPast(d, h) && !taken.has(key(d, s, h));
   const station = () => STATIONS.find(s => s.id === state.station);
-  const GTA6_RATE = { 1: 80, 2: 130, 3: 160 };   // GTA 6 on a PS5 has its own hourly price
+  const GTA6_RATE = { 1: 80 };   // GTA 6 on a PS5 has its own hourly price, and it is a 1-player game
   const rate = () => station().kind === 'pc' ? PC_RATE : (fGame.value === 'GTA 6' ? GTA6_RATE : PS5_RATE)[state.players];
   function rangeFree() { if (state.start == null) return false; for (let h = state.start; h < state.start + state.hours; h++) if (!free(state.date, state.station, h)) return false; return true; }
   function firstFree(date = state.date, st = state.station) { for (let h = OPEN; h < CLOSE; h++) if (free(date, st, h)) return h; return null; }
@@ -578,17 +578,18 @@ p { margin: 0; }
 
   function render() {
     daysEl.querySelectorAll('.day').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.date === state.date)));
-    const st = station(), pc = st.kind === 'pc';
-    if (pc) state.players = 1;
-    fStation.value = state.station; fPlayers.disabled = pc; fPlayers.value = state.players; fHours.value = state.hours;
-    [...fStart.options].forEach(o => { o.disabled = !free(state.date, state.station, +o.value); });
+    const st = station(), pc = st.kind === 'pc', solo = pc || fGame.value === 'GTA 6';   // the PC and GTA 6 are 1 player
+    if (solo) state.players = 1;
+    fStation.value = state.station; fPlayers.disabled = solo; fPlayers.value = state.players; fHours.value = state.hours;
+    if (state.start != null && isPast(state.date, state.start)) state.start = firstFree();
+    [...fStart.options].forEach(o => { o.hidden = isPast(state.date, +o.value); o.disabled = !free(state.date, state.station, +o.value); });
     if (state.start != null) fStart.value = state.start; else fStart.selectedIndex = -1;
     board.querySelectorAll('.slot').forEach(b => {
       const s = b.dataset.station, h = +b.dataset.hour;
       let v = isPast(state.date, h) ? 'past' : taken.has(key(state.date, s, h)) ? 'taken' : 'free';
       if (v === 'free' && s === state.station && state.start != null && h >= state.start && h < state.start + state.hours) v = 'picked';
       b.dataset.state = v;
-      b.textContent = { free: 'Free', taken: 'Booked', past: '—', picked: 'Yours' }[v];
+      b.textContent = { free: 'Free', taken: 'Booked', past: 'Over', picked: 'Yours' }[v];
       b.setAttribute('aria-label', `${STATIONS.find(x => x.id === s).name}, ${hourLabel(h)}, ${{ free: 'free', taken: 'booked', past: 'over', picked: 'your pick' }[v]}`);
       b.disabled = !ownerMode && (v === 'taken' || v === 'past');
     });

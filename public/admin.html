@@ -320,7 +320,7 @@ p { margin: 0; }
         <div class="ad-f"><label for="ad-f-source">Came from</label><select id="ad-f-source"><option value="website">Website (WhatsApp link)</option><option value="whatsapp">WhatsApp</option><option value="phone">Phone call</option><option value="walkin">At the counter</option></select></div>
         <div class="ad-f"><label for="ad-f-name">Name</label><input id="ad-f-name" type="text" autocomplete="off"></div>
         <div class="ad-f"><label for="ad-f-phone">Mobile</label><input id="ad-f-phone" type="tel" inputmode="numeric" autocomplete="off"></div>
-        <div class="ad-f"><label for="ad-f-game">Game</label><input id="ad-f-game" type="text" autocomplete="off"></div>
+        <div class="ad-f"><label for="ad-f-game">Game</label><select id="ad-f-game"></select></div>
         <div class="ad-f"><label for="ad-f-status">Status</label><select id="ad-f-status"><option value="confirmed">Confirmed</option><option value="requested">Requested (not confirmed yet)</option></select></div>
         <div class="ad-f ad-f--full"><label for="ad-f-note">Note</label><input id="ad-f-note" type="text" autocomplete="off"></div>
       </div>
@@ -574,7 +574,7 @@ p { margin: 0; }
   ];
   const PS5_RATE = { 1: 50, 2: 80, 3: 100 }, PC_RATE = 50;
   /* GTA 6 on a PS5 has its own hourly price (the PC stays flat) */
-  const GTA6_RATE = { 1: 80, 2: 130, 3: 160 };
+  const GTA6_RATE = { 1: 80 };   // GTA 6 is a 1-player game
   const ACTIVE = new Set(['confirmed', 'playing']);
   const STATUS_WORD = { requested: 'Requested', confirmed: 'Confirmed', playing: 'Playing', unpaid: 'Unpaid', done: 'Done', noshow: 'No-show', cancelled: 'Cancelled' };
 
@@ -583,7 +583,7 @@ p { margin: 0; }
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const stationOf = id => STATIONS.find(s => s.id === id) || STATIONS[0];
   const isPc = id => stationOf(id).kind === 'pc';
-  const rateFor = (st, players, gta6) => isPc(st) ? PC_RATE : (gta6 ? GTA6_RATE : PS5_RATE)[Math.min(3, Math.max(1, players || 1))];
+  const rateFor = (st, players, gta6) => isPc(st) ? PC_RATE : gta6 ? GTA6_RATE[1] : PS5_RATE[Math.min(3, Math.max(1, players || 1))];
   const isGta6 = game => /gta\s*6|gta\s*vi\b/i.test(game || '');
   const modeLabel = (st, l) => isPc(st) ? 'PC' : `${plural(l.players, 'player')}${l.gta6 ? ' · GTA 6' : ''}`;
   const money = n => '₹' + Math.round(n || 0).toLocaleString('en-IN');
@@ -882,7 +882,7 @@ p { margin: 0; }
   function tileLive(st, p) {
     const segs = segsOf(p), now = segs[segs.length - 1].players, gNow = !!segs[segs.length - 1].gta6, nb = nextBookingOn(st.id, 15);
     const playersCtl = st.kind === 'pc' ? '' : `<div class="ad-seg" role="group" aria-label="Players on ${st.short} now">${[1, 2, 3].map(n =>
-      `<button type="button" data-act="players" data-id="${p.id}" data-n="${n}" aria-pressed="${now === n}">${plural(n, 'player')}</button>`).join('')}</div>
+      `<button type="button" data-act="players" data-id="${p.id}" data-n="${n}" aria-pressed="${now === n}"${gNow && n > 1 ? ' disabled title="GTA 6 is 1 player"' : ''}>${plural(n, 'player')}</button>`).join('')}</div>
       <div class="ad-seg"><button type="button" data-act="gta6" data-id="${p.id}" aria-pressed="${gNow}">${gNow ? 'GTA 6 on · tap for other games' : 'Playing GTA 6? Tap'}</button></div>`;
     return `<article class="ad-tile ad-tile--playing" data-tile="${p.id}">
       <div class="ad-tile__head"><h3>${st.short}</h3><span class="ad-pill ad-pill--playing">Playing</span></div>
@@ -1082,14 +1082,15 @@ p { margin: 0; }
       if (act === 'noshow') await save(b.id, { status: 'noshow' });
       if (act === 'players') {
         const n = +t.dataset.n, segs = segsOf(b), last = segs[segs.length - 1], now = Date.now();
-        if (last.players === n) return;
+        if (last.players === n || (last.gta6 && n > 1)) return;   // GTA 6 is 1 player
         segs.push({ players: n, gta6: !!last.gta6, at: now });
         await save(b.id, { segments: segs, players: n });
       }
       if (act === 'gta6') {
         const segs = segsOf(b), last = segs[segs.length - 1];
-        segs.push({ players: last.players || 1, gta6: !last.gta6, at: Date.now() });
-        await save(b.id, { segments: segs });
+        const on = !last.gta6, players = on ? 1 : last.players || 1;   // turning GTA 6 on drops to 1 player
+        segs.push({ players, gta6: on, at: Date.now() });
+        await save(b.id, { segments: segs, players });
       }
       if (act === 'undo') {
         const segs = segsOf(b); if (segs.length < 2) return;
@@ -1135,11 +1136,21 @@ p { margin: 0; }
 
   const fill = (sel, items) => { sel.replaceChildren(...items.map(([v, l]) => new Option(l, v))); };
   fill($('ad-f-station'), STATIONS.map(s => [s.id, s.name]));
-  fill($('ad-f-start'), Array.from({ length: CLOSE - OPEN }, (_, i) => [OPEN + i, hourLabel(OPEN + i)]));
+  function fillStartFor(date, keep) {
+    const n = denNow(), from = date === n.date ? Math.max(OPEN, n.hour) : OPEN, prev = $('ad-f-start').value;
+    const hours = Array.from({ length: CLOSE - OPEN }, (_, i) => OPEN + i).filter(h => h >= from || h === keep);
+    fill($('ad-f-start'), hours.map(h => [h, hourLabel(h)]));
+    if (hours.includes(+prev)) $('ad-f-start').value = prev;
+  }
+  function fillGames(current) {
+    const list = GAMES.slice(); if (current && !list.includes(current)) list.push(current);   // keep an old typed-in game
+    fill($('ad-f-game'), list.map(g => [g, g || 'Not decided']));
+    $('ad-f-game').value = current || '';
+  }
   fill($('ad-f-hours'), [1, 2, 3, 4, 5].map(h => [h, `${h} hour${h > 1 ? 's' : ''}`]));
 
   /* new / edit booking (online bookings arrive as WhatsApp messages: paste, check, save) */
-  let editing = null;
+  let editing = null, startKeep = null;
   let linkCode = null;
   function openBooking(b, fromLinkCode) {
     linkCode = fromLinkCode || null;
@@ -1153,19 +1164,22 @@ p { margin: 0; }
     if (already) $('ad-bk-note').textContent = `Already added · ${STATUS_WORD[already.status] || already.status}. Nothing new to save.`;
     const n = denNow();
     $('ad-f-date').value = b ? b.date : n.date; $('ad-f-station').value = b ? b.station : 'ps5-1';
+    startKeep = b ? b.start : null; fillStartFor($('ad-f-date').value, startKeep);
     $('ad-f-start').value = b ? b.start : Math.min(CLOSE - 1, Math.max(OPEN, n.hour + 1)); $('ad-f-hours').value = b ? b.hours : 1;
     $('ad-f-players').value = b ? b.players : 1; $('ad-f-source').value = b ? b.source || 'whatsapp' : 'whatsapp';
-    $('ad-f-name').value = b ? b.name || '' : ''; $('ad-f-phone').value = b ? b.phone || '' : ''; $('ad-f-game').value = b ? b.game || '' : '';
+    $('ad-f-name').value = b ? b.name || '' : ''; $('ad-f-phone').value = b ? b.phone || '' : ''; fillGames(b ? b.game || '' : '');
     $('ad-f-note').value = b ? b.note || '' : ''; $('ad-f-status').value = b && b.status === 'requested' ? 'requested' : 'confirmed';
     bkTotal(); openDialog($('ad-bk')); (linkCode ? $('ad-bk-save').hidden ? $('ad-bk-show') : $('ad-bk-save') : b ? $('ad-f-name') : $('ad-paste')).focus();
   }
   function bkTotal() {
-    const pc = isPc($('ad-f-station').value); $('ad-f-players').disabled = pc; if (pc) $('ad-f-players').value = 1;
+    const solo = isPc($('ad-f-station').value) || isGta6($('ad-f-game').value);   // the PC and GTA 6 are 1 player
+    $('ad-f-players').disabled = solo; if (solo) $('ad-f-players').value = 1;
     const r = rateFor($('ad-f-station').value, +$('ad-f-players').value, isGta6($('ad-f-game').value));
     $('ad-bk-total').textContent = `About ${money(r)}/hr × ${$('ad-f-hours').value} = ${money(r * $('ad-f-hours').value)}`;
   }
   ['ad-f-station', 'ad-f-players', 'ad-f-hours'].forEach(id => $(id).addEventListener('change', bkTotal));
-  $('ad-f-game').addEventListener('input', bkTotal);
+  $('ad-f-game').addEventListener('change', bkTotal);
+  $('ad-f-date').addEventListener('change', () => fillStartFor($('ad-f-date').value, startKeep));
   $('ad-new-booking').addEventListener('click', () => openBooking(null));
   $('ad-bk-show').addEventListener('click', () => { const x = byId('w_' + linkCode); closeDialog($('ad-bk')); if (x) { ui.day = x.date; ui.q = ''; $('ad-search').value = ''; ui.status = 'all'; switchTab('bookings'); renderBookings(); } });
 
@@ -1195,8 +1209,8 @@ p { margin: 0; }
   $('ad-parse').addEventListener('click', () => {
     const p = parseMessage($('ad-paste').value), got = [];
     const set = (id, v, label) => { if (v != null && v !== '') { $(id).value = v; got.push(label); } };
-    set('ad-f-date', p.date, 'date'); set('ad-f-station', p.station, 'station'); set('ad-f-start', p.start, 'time'); set('ad-f-hours', p.hours, 'hours');
-    set('ad-f-players', p.players, 'players'); set('ad-f-name', p.name, 'name'); set('ad-f-phone', p.phone, 'mobile'); set('ad-f-game', p.game, 'game');
+    set('ad-f-date', p.date, 'date'); set('ad-f-station', p.station, 'station'); startKeep = p.start ?? null; fillStartFor($('ad-f-date').value, startKeep); set('ad-f-start', p.start, 'time'); set('ad-f-hours', p.hours, 'hours');
+    set('ad-f-players', p.players, 'players'); set('ad-f-name', p.name, 'name'); set('ad-f-phone', p.phone, 'mobile'); if (p.game) { fillGames(p.game); got.push('game'); }
     $('ad-f-source').value = 'whatsapp'; $('ad-f-status').value = 'requested';
     const msg = $('ad-parse-msg'); msg.className = 'ad-msg ' + (got.length ? 'ad-msg--ok' : 'ad-msg--err');
     msg.textContent = got.length ? `Filled: ${got.join(', ')}. Check it, then save.` : 'Could not read that message. Fill the fields by hand.';
@@ -1211,7 +1225,7 @@ p { margin: 0; }
     if (b.phone && !validPhone(b.phone)) { $('ad-f-phone').focus(); return err.textContent = 'The mobile number needs 10 digits, starting 6 to 9.'; }
     if (b.start + b.hours > CLOSE) return err.textContent = `That runs past 9 PM. Pick ${plural(CLOSE - b.start, 'hour')} or an earlier start.`;
     if (b.status === 'confirmed') { const c = clashWith(b, editing, ['confirmed', 'playing']); if (c) return err.textContent = `${stationOf(b.station).name} already has ${c.name || 'a booking'} at that time. Save it as Requested, or pick another time.`; }
-    if (isPc(b.station)) b.players = 1;
+    if (isPc(b.station) || isGta6(b.game)) b.players = 1;
     b.rate = rateFor(b.station, b.players, isGta6(b.game)); b.total = b.rate * b.hours;
     btn.disabled = true; err.textContent = '';
     try {
@@ -1246,6 +1260,8 @@ p { margin: 0; }
     $('ad-w-players-f').hidden = pc;
     document.querySelectorAll('#ad-w-players button').forEach(x => x.setAttribute('aria-pressed', String(+x.dataset.p === wi.players)));
     if (pc) wi.gta6 = false;
+    if (wi.gta6) wi.players = 1;   // GTA 6 is 1 player
+    document.querySelectorAll('#ad-w-players button').forEach(x => { x.disabled = wi.gta6 && +x.dataset.p > 1; x.setAttribute('aria-pressed', String(+x.dataset.p === wi.players)); });
     $('ad-w-gta6').setAttribute('aria-pressed', String(wi.gta6)); $('ad-w-gta6').textContent = wi.gta6 ? 'GTA 6 on · tap for other games' : 'Playing GTA 6? Tap';
     $('ad-wi-total').textContent = `${money(rateFor(wi.station, wi.players, wi.gta6))}/hr now. Price shows when you end.`;
   }
