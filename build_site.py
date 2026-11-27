@@ -6,6 +6,7 @@ to Claude's artifact database. This script splits it into two normal pages that 
   admin.html  Den Control behind an email + password login (Supabase Auth); data through a small store
 Usage: python3 -I build_site.py <artifact page> <output folder>
 """
+import json
 import re
 import sys
 from pathlib import Path
@@ -30,6 +31,7 @@ head_bits = re.sub(r'<title>.*?</title>\n', '', head_bits)
 head_bits = head_bits.replace('<meta name="claude:viewport-fit-sides" content="cover">\n', '')
 base_style = head_bits[head_bits.index('<style>'):]
 head_links = head_bits[:head_bits.index('<style>')]
+head_links = re.sub(r'<meta name="description"[^>]*>\n', '', head_links)
 
 site_start = src.index('<div id="site">')
 site_end = src.index('\n</div>\n', site_start) + len('\n</div>\n')
@@ -95,10 +97,53 @@ s = s.replace("  function onSlot(st, h) { if (ownerMode) return toggleTaken(st, 
               "  function onSlot(st, h) { if (free(state.date, st, h)) pick(st, h); }")
 assert 'toggleTaken' not in s
 
-index = page('Pixel Den Mandla · PS5 &amp; PC gaming by the hour',
-             '<meta name="description" content="Three PS5 stations and an RTX gaming PC at Bineka Tiraha, Dindori Road, Mandla. '
-             'Hourly slots from ₹50, open 12 noon to 9 PM. Book a slot on WhatsApp.">\n',
-             site_html, s)
+SITE = 'https://pixeldenplay.in/'
+DESCRIPTION = ('PS5 and PC gaming zone in Mandla: three PS5 stations and an RTX gaming PC at Bineka Tiraha, Dindori Road. '
+               'Hourly slots from ₹50, GTA 6 at ₹80, open 12 noon to 9 PM. Book on WhatsApp.')
+# the facts search engines and maps read; they must match the Google Business Profile word for word
+LOCAL_BUSINESS = {
+    '@context': 'https://schema.org',
+    '@type': 'EntertainmentBusiness',
+    '@id': SITE + '#den',
+    'name': 'Pixel Den',
+    'description': DESCRIPTION,
+    'url': SITE,
+    'image': [SITE + 'img/share.jpg', SITE + 'img/ps5-room.webp'],
+    'logo': SITE + 'apple-touch-icon.png',
+    'telephone': '+91 83053 65470',
+    'priceRange': '₹50–₹100 per hour',
+    'currenciesAccepted': 'INR',
+    'paymentAccepted': 'Cash, UPI',
+    'address': {'@type': 'PostalAddress', 'streetAddress': 'Bineka Tiraha, Dindori Road', 'addressLocality': 'Mandla',
+                'addressRegion': 'Madhya Pradesh', 'addressCountry': 'IN'},
+    'areaServed': 'Mandla',
+    'openingHoursSpecification': [{'@type': 'OpeningHoursSpecification',
+                                   'dayOfWeek': ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
+                                   'opens': '12:00', 'closes': '21:00'}],
+    'amenityFeature': [{'@type': 'LocationFeatureSpecification', 'name': 'Air conditioning', 'value': True}],
+    'hasOfferCatalog': {'@type': 'OfferCatalog', 'name': 'Gaming by the hour', 'itemListElement': [
+        {'@type': 'Offer', 'name': name, 'price': str(price), 'priceCurrency': 'INR',
+         'priceSpecification': {'@type': 'UnitPriceSpecification', 'price': str(price), 'priceCurrency': 'INR', 'unitText': 'hour'}}
+        for name, price in [('PS5, 1 player', 50), ('PS5, 2 players', 80), ('PS5, 3 players', 100),
+                            ('GTA 6 on PS5, 1 player', 80), ('RTX gaming PC', 50)]]},
+}
+INDEX_HEAD = (
+    f'<meta name="description" content="{DESCRIPTION}">\n'
+    f'<link rel="canonical" href="{SITE}">\n'
+    '<link rel="icon" href="/favicon.ico" sizes="48x48">\n'
+    '<link rel="apple-touch-icon" href="/apple-touch-icon.png">\n'
+    '<meta property="og:type" content="website">\n'
+    '<meta property="og:site_name" content="Pixel Den">\n'
+    '<meta property="og:locale" content="en_IN">\n'
+    f'<meta property="og:url" content="{SITE}">\n'
+    '<meta property="og:title" content="Pixel Den Mandla · PS5 &amp; PC gaming by the hour">\n'
+    f'<meta property="og:description" content="{DESCRIPTION}">\n'
+    f'<meta property="og:image" content="{SITE}img/share.jpg">\n'
+    '<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n'
+    '<meta property="og:image:alt" content="Pixel Den: PS5 and PC gaming in Mandla, from ₹50 an hour">\n'
+    '<meta name="twitter:card" content="summary_large_image">\n'
+    f'<script type="application/ld+json">{json.dumps(LOCAL_BUSINESS, ensure_ascii=False)}</script>\n')
+index = page('Pixel Den Mandla · PS5 &amp; PC gaming by the hour', INDEX_HEAD, site_html, s)
 
 # ---------- admin ----------
 a_html = admin_html.replace('<div class="ad" id="admin" hidden>', '<div class="ad" id="admin">', 1)
@@ -320,6 +365,10 @@ admin = page('Den Control · Pixel Den', '<meta name="robots" content="noindex">
 out.mkdir(parents=True, exist_ok=True)
 (out / 'index.html').write_text(index)
 (out / 'admin.html').write_text(admin)
+(out / 'robots.txt').write_text(f'User-agent: *\nDisallow: /admin\n\nSitemap: {SITE}sitemap.xml\n')
+(out / 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n'
+                                 '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+                                 f'  <url><loc>{SITE}</loc><changefreq>weekly</changefreq></url>\n</urlset>\n')
 (out / '_headers').write_text('''/*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
