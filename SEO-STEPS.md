@@ -1,51 +1,69 @@
-# Pixel Den: do the owner's SEO steps in Chrome
+# Pixel Den SEO: your steps, by hand (about 30 minutes)
 
 ## Context
-The owner asked me to use Claude in Chrome to do the remaining SEO steps:
-- Google Business Profile
-- Google Search Console
-- `www` in Cloudflare
+The owner asked for the steps to do the remaining SEO work themselves, because Claude in Chrome can't reach their browser from this cloud session. The site side is already live: business details for Google, the share card, `sitemap.xml`, `robots.txt` and the icons. These steps cover the parts only the owner can do. Do them in this order.
 
-**Blocker, checked:**
-- No Claude in Chrome tools exist in this session; ToolSearch for `claude-in-chrome` finds nothing.
-- No computer is attached; `list_computer_folders` returns no folders.
+---
 
-This cloud session can't reach the owner's Chrome. Claude in Chrome runs in **their** browser with their Google and Cloudflare sign-ins, so it needs a session on their computer:
-- the **Claude Desktop app**, or
-- `claude remote-control` run in a terminal on their computer, which then shows up in the Claude Code app.
+## 1. Cloudflare: make www.pixeldenplay.in work (5 min)
+1. Log in at https://dash.cloudflare.com, then go to **Workers & Pages** and open **flat-dust-a5cd**.
+2. Go to **Settings**, then **Domains & Routes**, and click **+ Add**, then **Custom domain**.
+3. Type `www.pixeldenplay.in` and click **Add domain**. Wait until it says **Active**, usually 1–5 minutes.
+4. Go back to the **pixeldenplay.in** site (the domain, not the Worker). Open **Rules**, then **Redirect Rules**, and click **Create rule**.
+   - Name: `www to main`
+   - When incoming requests match: **Custom filter expression**, Field **Hostname**, **equals**, `www.pixeldenplay.in`
+   - Then: **Dynamic**, expression `concat("https://pixeldenplay.in", http.request.uri.path)`, status **301**, and tick **Preserve query string**.
+   - Click **Deploy**.
+5. Test: open `www.pixeldenplay.in` on your phone. It should land on `pixeldenplay.in`.
 
-The Chrome extension must be installed and connected in either case.
+## 2. Google Search Console: tell Google the site exists (10 min)
+1. Go to https://search.google.com/search-console and sign in with the Google account that owns the Business Profile.
+2. Click **Add property**, choose **Domain** (the left box), type `pixeldenplay.in`, and click **Continue**.
+3. Google shows a **TXT record** like `google-site-verification=abc123…`. Click **Copy**. Don't close this tab.
+4. In a new tab, open Cloudflare, then **pixeldenplay.in**, then **DNS**, then **Records**, and click **Add record**.
+   - Type **TXT**, Name `@`, Content: paste the copied value, TTL Auto. Click **Save**.
+5. Back in Search Console, click **Verify**. If it fails, wait 10 minutes and click Verify again.
+6. In the left menu, open **Sitemaps**, type `sitemap.xml` (the box already shows `https://pixeldenplay.in/`), and click **Submit**. The status should become **Success**.
+7. In the top search bar (**URL Inspection**), paste `https://pixeldenplay.in/`, press Enter, then click **Request indexing**.
+8. Optional: at https://www.bing.com/webmasters, choose **Import from Google Search Console**. That covers Bing in one click.
 
-## Once Chrome is reachable (in a session on their computer)
-1. **Tabs:** call `tabs_context_mcp`, then open a new tab for this work. I don't touch their existing tabs.
-2. **Cloudflare `www`:**
-   - Go to dash.cloudflare.com, **Workers & Pages**, **flat-dust-a5cd**, **Settings**, **Domains & Routes**.
-   - Add the custom domain `www.pixeldenplay.in`.
-   - Add a **Redirect Rule** on the zone: `www.pixeldenplay.in/*` goes to `https://pixeldenplay.in/${1}`, as a 301.
-   - Check: `curl -I https://www.pixeldenplay.in` returns a 301 to the bare domain.
-3. **Google Search Console:**
-   - Go to search.google.com/search-console and add a **Domain** property, `pixeldenplay.in`.
-   - Copy the TXT record and add it in Cloudflare DNS.
-   - Click Verify.
-   - Submit `https://pixeldenplay.in/sitemap.xml`.
-   - URL Inspection on `https://pixeldenplay.in/`, then **Request indexing**.
-4. **Google Business Profile** (business.google.com):
-   - Read the current profile first and report what differs from the site.
-   - Then set:
-     - website to `https://pixeldenplay.in`
-     - hours to 12:00–21:00 every day
-     - primary category to "Video game café", with "Gaming center" as an extra category if Google offers it
-     - phone to the same number as the site
-     - services and prices to the PS5 1/2/3 players at ₹50/80/100 per hour, GTA 6 (1 player) at ₹80, and the PC at ₹50
-   - Copy the profile's **Maps share link** back to me.
-   - Photos and reviews stay with the owner. I can't take photos, and asking for reviews is their job.
-5. **Site follow-up** (back in the repo): point "Get directions" and the schema `sameAs` at the Maps link, then push to `main`.
-6. **Validate:**
-   - Run Google's Rich Results Test on `https://pixeldenplay.in`; the business details should parse with no errors.
-   - Check the share preview, for example on opengraph.xyz.
-   - Close the tabs I opened.
+Google takes a few days to a couple of weeks to show the site. That's normal.
 
-**Stop and ask** before anything that publishes changes to the public listing for the first time. Also stop if a site asks for a sign-in, a 2-step code or a payment, or a step fails twice.
+## 3. Google Business Profile: the most important step (15 min)
+Search **"Pixel Den Mandla"** on Google while signed in, or open https://business.google.com. Your profile's edit panel appears at the top. Click **Edit profile** and set the following:
 
-## What the owner does now
-Start a session on their computer (Desktop app, or `claude remote-control`) with Claude in Chrome connected, and say "continue the Pixel Den SEO steps". This plan file carries the steps.
+| Field | Set to |
+|---|---|
+| Business name | `Pixel Den` (no extra words; Google penalises keyword stuffing) |
+| Primary category | **Video game café**. If you can't find it, use **Gaming center**. |
+| Additional category | **Gaming center** or **Video arcade**, whichever exists |
+| Description | `Air-conditioned PS5 and PC gaming zone in Mandla. Three PS5 stations and an RTX gaming PC at Bineka Tiraha, Dindori Road. Hourly slots from ₹50, GTA 6 at ₹80 an hour. Book on WhatsApp.` |
+| Phone | `083053 65470`, the same number as the website |
+| Website | `https://pixeldenplay.in` |
+| Hours | Every day **12:00 PM – 9:00 PM** |
+| Address / map pin | Bineka Tiraha, Dindori Road, Mandla. Drag the pin exactly onto the shop. |
+
+Then:
+1. **Products/Services:** add each with its price:
+   - PS5, 1 player, ₹50/hr
+   - PS5, 2 players, ₹80/hr
+   - PS5, 3 players, ₹100/hr
+   - GTA 6 on PS5 (1 player), ₹80/hr
+   - RTX gaming PC, ₹50/hr
+2. **Photos:** add 10 or more real ones: the front of the shop with the signboard, the inside, each PS5 station, the PC, people playing (with their permission), and the logo. Real photos help ranking a lot.
+3. **Booking link** (under **Bookings** or **Contact**), if offered: `https://pixeldenplay.in/#book`.
+4. **Reviews**, the biggest ranking factor for local search:
+   - On the profile, tap **Ask for reviews** and copy the link.
+   - Send it on WhatsApp to regular customers. You could also put it on a small QR card at the counter.
+   - Reply to every review, good or bad, within a day or two.
+5. **Posts:** every week or two, add a short post (a new game, an offer, a tournament). It keeps the profile active.
+6. **Send me the Maps link:** on the profile, tap **Share**, then **Copy link**, and paste it in this chat. I'll point the site's "Get directions" button and its Google details at it.
+
+## 4. Check it worked
+- **Rich Results Test:** https://search.google.com/test/rich-results, paste `https://pixeldenplay.in`. It should find a **Local business** item with no errors.
+- **WhatsApp:** send `https://pixeldenplay.in` to yourself. A preview card should appear with the photo and "PS5 & PC gaming in Mandla".
+- **After 1–2 weeks:** search "gaming zone Mandla" and "Pixel Den Mandla" on Google and Maps.
+
+## What I do after you send the Maps link
+- Update the "Get directions" button and add the link to the site's business details (`sameAs`).
+- Push to `main` (it auto-deploys), then re-run the Rich Results check.
