@@ -87,9 +87,16 @@ s = s[:busy_start] + '''  /* booked hours from the den's database; without it ev
       render();
     } catch { /* offline: the board shows every future hour as free */ }
   }
-  loadBusy();
-  setInterval(loadBusy, 60e3);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) loadBusy(); });
+  /* the game list and the stations out of order, as the owners set them in Den Control (den_catalog) */
+  async function loadCatalog() {
+    try {
+      const r = await fetch(`${SB_URL}/rest/v1/rpc/den_catalog`, { method: 'POST', headers: { apikey: SB_KEY, 'Content-Type': 'application/json' }, body: '{}' });
+      if (r.ok) applyCatalog(await r.json());
+    } catch { /* offline: the built-in game list stays */ }
+  }
+  loadCatalog(); loadBusy();
+  setInterval(() => { loadCatalog(); loadBusy(); }, 60e3);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { loadCatalog(); loadBusy(); } });
 
 ''' + s[busy_end:]
 assert 'claude' not in s and 'toggleTaken' not in s.split('function onSlot')[0], 'artifact code left in the site script'
@@ -300,9 +307,18 @@ j = j[:boot_start] + '''  /* ---------------- login (Supabase Auth: email + pass
   let dataChannel = null;
   function makeStore() {
     const subs = []; let rows = new Map(), loaded = false;
+    /* games (table games): one row per game, columns as the admin uses them */
+    const gameSubs = [];
+    async function loadGames() {
+      const { data, error } = await sb.from('games').select('id,name,stations,max_players,price,tag,status,sort');
+      if (error) throw error;
+      const docs = data.map(r => ({ id: r.id, exists: true, data: () => r }));
+      gameSubs.forEach(f => f({ docs }));
+    }
+    const gamesReady = loadGames().catch(() => {});   // bookings wait for it, so a website link finds its game
     const emit = () => { const docs = [...rows].map(([id, data]) => ({ id, exists: true, data: () => data })); subs.forEach(f => f({ docs })); };
     async function load() {
-      const { data, error } = await sb.from('bookings').select('id,data');
+      const [, { data, error }] = await Promise.all([gamesReady, sb.from('bookings').select('id,data')]);   // games first in, so a link finds its game
       if (error) throw error;
       rows = new Map(data.map(r => [r.id, r.data])); loaded = true; emit();
     }
@@ -311,11 +327,17 @@ j = j[:boot_start] + '''  /* ---------------- login (Supabase Auth: email + pass
         if (p.eventType === 'DELETE') rows.delete(p.old.id); else rows.set(p.new.id, p.new.data);
         emit();
       })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'games' }, () => { loadGames().catch(() => {}); })
       .subscribe(status => { if (status === 'SUBSCRIBED' && loaded) load().catch(() => {}); });   // catch up after a reconnect
     const fail = error => { if (error) throw error; };
     return {
       doc(path) {
         const [col, id] = path.split('/');
+        if (col === 'games') return {
+          async set(v) { const { error } = await sb.from('games').insert({ ...v, id }); fail(error); },
+          async update(patch) { const { error } = await sb.from('games').update(patch).eq('id', id); fail(error); },
+          async delete() { const { error } = await sb.from('games').delete().eq('id', id); fail(error); },
+        };
         if (col === 'settings') return {
           onSnapshot(f) { sb.from('settings').select('value').eq('key', id).maybeSingle().then(({ data }) => f({ exists: !!data, data: () => data && data.value })); return () => {}; },
           async set(v) { const { error } = await sb.from('settings').upsert({ key: id, value: v }); fail(error); },
@@ -330,7 +352,8 @@ j = j[:boot_start] + '''  /* ---------------- login (Supabase Auth: email + pass
           async delete() { const { error } = await sb.from('bookings').delete().eq('id', id); fail(error); rows.delete(id); emit(); },
         };
       },
-      collection() {
+      collection(name) {
+        if (name === 'games') return { onSnapshot(f) { gameSubs.push(f); gamesReady.then(() => loadGames()).catch(() => {}); return () => {}; } };
         return {
           onSnapshot(f, onErr) { subs.push(f); load().catch(e => onErr && onErr(e)); return () => {}; },
           async add(data) { const { data: r, error } = await sb.from('bookings').insert({ data }).select('id').single(); fail(error); rows.set(r.id, data); emit(); return { id: r.id }; },
@@ -343,6 +366,7 @@ j = j[:boot_start] + '''  /* ---------------- login (Supabase Auth: email + pass
     if (booted) return; booted = true;
     gate('Den Control', 'Loading bookings…');
     db = makeStore();
+    watchGames();
     db.collection('bookings').onSnapshot(snap => {
       haveB = true;
       bookings = snap.docs.map(d => ({ id: d.id, ...d.data() }));

@@ -169,6 +169,7 @@ p { margin: 0; }
   font: 500 11px/1 var(--font-mono); letter-spacing: .06em; text-transform: uppercase; cursor: pointer; transition: background .15s, border-color .15s; }
 .slot:hover { background: rgb(0 240 255 / .16); border-color: var(--cyan); }
 .slot[data-state="taken"] { border-color: var(--line); background: repeating-linear-gradient(135deg, var(--panel-2) 0 6px, #1a2233 6px 8px); color: var(--muted); cursor: not-allowed; }
+.slot[data-state="off"] { border-color: var(--line); background: repeating-linear-gradient(135deg, var(--panel-2) 0 6px, #1a2233 6px 8px); color: var(--muted); cursor: not-allowed; font-size: 10px; }
 .slot[data-state="past"] { border-color: transparent; background: transparent; color: #3b475a; cursor: not-allowed; }
 .slot[data-state="picked"] { border-color: var(--pink); background: rgb(255 45 143 / .18); color: #ffd1e6; box-shadow: 0 0 14px rgb(255 45 143 / .35); }
 .owner .slot[data-state="taken"] { cursor: pointer; }
@@ -196,6 +197,8 @@ p { margin: 0; }
 .field [aria-invalid="true"] { border-color: #ff5d73; }
 .err { color: #ff8a9a; font-size: 13px; }
 .err[hidden] { display: none; }
+.note { color: var(--muted); font-size: 13px; margin: 0; }
+.note[hidden] { display: none; }
 
 .bill { background: var(--panel-2); border: 1px solid var(--line); padding: 28px; display: grid; gap: 18px; align-content: start; }
 .bill__row { display: flex; justify-content: space-between; gap: 12px; color: var(--muted); font-size: 15px; }
@@ -338,7 +341,7 @@ p { margin: 0; }
           <div class="field"><label for="f-hours">Duration</label><select id="f-hours"><option value="1">1 hour</option><option value="2">2 hours</option><option value="3">3 hours</option></select></div>
           <div class="field"><label for="f-name">Your name</label><input id="f-name" type="text" autocomplete="name" placeholder="Gamer tag works" aria-describedby="f-name-err"><p class="err" id="f-name-err" hidden>Write the name the booking is under.</p></div>
           <div class="field"><label for="f-phone">Mobile</label><input id="f-phone" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="11" placeholder="98765 43210" aria-describedby="f-phone-err"><p class="err" id="f-phone-err" hidden>Write a 10-digit mobile number.</p></div>
-          <div class="field field--full"><label for="f-game">Game (optional)</label><select id="f-game"><option value="">Decide at the den</option><option>GTA 5</option><option>FIFA 2K27</option><option>Tekken 8</option><option>Mortal Kombat</option><option>WWE 2K</option><option>It Takes Two</option><option>A Way Out</option><option>GTA 6</option></select></div>
+          <div class="field field--full"><label for="f-game">Game (optional)</label><select id="f-game" aria-describedby="f-game-note"><option value="">Decide at the den</option></select><p class="note" id="f-game-note" hidden></p></div>
         </form>
         <div class="bill" aria-live="polite">
           <span class="label">Your booking</span>
@@ -361,7 +364,7 @@ p { margin: 0; }
         <div><span class="label">Game library</span><h2 id="games-h">On the <em>shelf</em></h2></div>
         <p>Ask at the counter for anything not listed. Bring your squad for the co-op ones.</p>
       </div>
-      <ul class="games">
+      <ul class="games" id="game-shelf">
         <li class="game"><h3>GTA 5</h3><p><span>Open world</span><span>1–2 players</span></p></li>
         <li class="game"><h3>FIFA 2K27</h3><p><span>Football</span><span>1–3 players</span></p></li>
         <li class="game"><h3>Tekken 8</h3><p><span>1v1 fighting</span><span>1–2 players</span></p></li>
@@ -425,7 +428,8 @@ p { margin: 0; }
   const SB_URL = 'https://dvagqustogubhwsipshj.supabase.co', SB_KEY = 'sb_publishable_eRKpslZ0hTy_DX4tvENQIg_QFaXLPO0';
   const newBookingCode = () => Math.random().toString(36).slice(2, 7).padEnd(5, '0');
   let bookingCode = newBookingCode();
-  /* bk-<code>-<yyyymmdd>-<station 1|2|3|p>-<start>-<hours>-<players>-<mobile or 0>-<game index>-<name as utf-8 hex>
+  /* bk-<code>-<yyyymmdd>-<station 1|2|3|p>-<start>-<hours>-<players>-<mobile or 0>-<game id, or 0>-<name as utf-8 hex>
+     (links sent before the game list was editable carry the game's position in the old fixed list instead of an id)
      letters, digits and hyphens only: the artifact passes nothing else in the # part of its link */
   function encodeBookingLink() {
     const bytes = new TextEncoder().encode(fName.value.trim()).slice(0, 40);
@@ -433,7 +437,7 @@ p { margin: 0; }
     while (name.length && !(() => { try { new TextDecoder('utf-8', { fatal: true }).decode(new Uint8Array(name.match(/../g).map(h => parseInt(h, 16)))); return true; } catch { return false; } })()) name = name.slice(0, -2);
     const st = state.station === 'pc' ? 'p' : state.station.slice(-1);
     const phone = fPhone.value.replace(/\D/g, '').slice(-10) || '0';
-    return ['bk', bookingCode, state.date.replace(/-/g, ''), st, state.start, state.hours, state.players, phone, fGame.selectedIndex, name || '0'].join('-');
+    return ['bk', bookingCode, state.date.replace(/-/g, ''), st, state.start, state.hours, state.players, phone, fGame.value || '0', name || '0'].join('-');
   }
   const TZ = 'Asia/Kolkata';
   const OPEN = 12, CLOSE = 21;
@@ -444,6 +448,18 @@ p { margin: 0; }
     { id: 'pc', name: 'RTX Gaming PC', short: 'PC', kind: 'pc' },
   ];
   const PS5_RATE = { 1: 50, 2: 80, 3: 100 }, PC_RATE = 50;
+  /* The game list. The owners edit it in Den Control; the den's database sends the live copy (den_catalog).
+     This built-in copy is used until that arrives, or if it never does, so booking always works.
+     Games are on the PS5s only: the PC is booked without a game. price: the hourly price for that game, any players
+     (null means the normal PS5 rate). status: shown, or soon (on the shelf, not bookable). */
+  const ALL_PS5 = ['ps5-1', 'ps5-2', 'ps5-3'];
+  let GAMES = [
+    ['gta5', 'GTA 5', 2, null, 'Open world'], ['fifa2k27', 'FIFA 2K27', 3, null, 'Football'], ['tekken8', 'Tekken 8', 2, null, '1v1 fighting'],
+    ['mortalkombat', 'Mortal Kombat', 2, null, 'Versus'], ['wwe2k', 'WWE 2K', 3, null, 'Wrestling'], ['ittakestwo', 'It Takes Two', 2, null, 'Co-op'],
+    ['awayout', 'A Way Out', 2, null, 'Split-screen story'], ['gta6', 'GTA 6', 1, 80, 'Now playing'],
+  ].map(([id, name, max_players, price, tag]) => ({ id, name, stations: ALL_PS5, max_players, price, tag, status: 'shown' }))
+    .concat([{ id: 'wheelvr', name: 'G29 wheel & PS VR2', stations: ALL_PS5, max_players: 1, price: null, tag: 'Racing and VR', status: 'soon' }]);
+  let OFF = new Set();   // stations the owners marked out of order
   const $ = id => document.getElementById(id);
   const board = $('board'), daysEl = $('days');
   const fStation = $('f-station'), fPlayers = $('f-players'), fStart = $('f-start'), fHours = $('f-hours'), fName = $('f-name'), fPhone = $('f-phone'), fGame = $('f-game');
@@ -471,10 +487,12 @@ p { margin: 0; }
   const state = { date: DATES[0], station: 'ps5-1', start: null, hours: 1, players: 1 };
   const key = (d, s, h) => `${d}|${s}|${h}`;
   const isPast = (d, h) => { const n = denNow(); return d < n.date || (d === n.date && h <= n.hour); };
-  const free = (d, s, h) => h >= OPEN && h < CLOSE && !isPast(d, h) && !taken.has(key(d, s, h));
+  const free = (d, s, h) => h >= OPEN && h < CLOSE && !OFF.has(s) && !isPast(d, h) && !taken.has(key(d, s, h));
   const station = () => STATIONS.find(s => s.id === state.station);
-  const GTA6_RATE = { 1: 80 };   // GTA 6 on a PS5 has its own hourly price, and it is a 1-player game
-  const rate = () => station().kind === 'pc' ? PC_RATE : (fGame.value === 'GTA 6' ? GTA6_RATE : PS5_RATE)[state.players];
+  const gamesOn = st => GAMES.filter(g => g.status === 'shown' && (g.stations || []).includes(st));
+  const game = () => gamesOn(state.station).find(g => g.id === fGame.value) || null;
+  const maxPlayers = () => station().kind === 'pc' ? 1 : Math.min(3, (game() && game().max_players) || 3);
+  const rate = () => station().kind === 'pc' ? PC_RATE : game() && game().price != null ? game().price : PS5_RATE[state.players];
   function rangeFree() { if (state.start == null) return false; for (let h = state.start; h < state.start + state.hours; h++) if (!free(state.date, state.station, h)) return false; return true; }
   function firstFree(date = state.date, st = state.station) { for (let h = OPEN; h < CLOSE; h++) if (free(date, st, h)) return h; return null; }
 
@@ -516,6 +534,40 @@ p { margin: 0; }
   phone.addEventListener('change', () => { buildBoard(); render(); });
 
   STATIONS.forEach(s => fStation.add(new Option(s.name, s.id)));
+
+  /* the game list for the picked station; a game the station doesn't have is cleared, with a note saying why */
+  function fillGameSelect() {
+    const want = fGame.value, list = gamesOn(state.station), note = $('f-game-note');
+    const ids = [''].concat(list.map(g => g.id));
+    if ([...fGame.options].map(o => o.value).join() !== ids.join()) {
+      fGame.replaceChildren(new Option('Decide at the den', ''), ...list.map(g => new Option(g.name, g.id)));
+    }
+    if (want && !list.some(g => g.id === want)) {
+      const was = GAMES.find(g => g.id === want);
+      note.textContent = !was ? '' : station().kind === 'pc' ? 'Games are picked for the PS5s. On the PC, choose at the den.' : `${was.name} isn\u2019t on ${station().name}. Pick another game, or another station.`;
+      note.hidden = !was;
+      fGame.value = '';
+    } else fGame.value = want;
+  }
+  const escHtml = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  /* the shelf of games, from the same list */
+  function renderShelf() {
+    const shelf = $('game-shelf'); if (!shelf) return;
+    const players = g => g.max_players === 1 ? '1 player' : `1\u2013${g.max_players} players`;
+    shelf.innerHTML = GAMES.filter(g => g.status === 'shown' || g.status === 'soon').map(g => g.status === 'soon'
+      ? `<li class="game game--soon"><h3>${escHtml(g.name)}</h3><p><span>Coming soon</span><span>${escHtml(g.tag)}</span></p></li>`
+      : `<li class="game"><h3>${escHtml(g.name)}</h3><p><span>${escHtml(g.tag || 'On the shelf')}</span><span>${g.price != null ? `\u20b9${g.price} per hr \u00b7 ` : ''}${players(g)}</span></p></li>`).join('');
+  }
+  /* the live list from the den's database: { games: [...], off: [...] } */
+  function applyCatalog(c) {
+    if (!c || !Array.isArray(c.games)) return;
+    GAMES = c.games.filter(g => g && g.id && g.name).map(g => ({ ...g, stations: g.stations || [], max_players: Math.max(1, Math.min(3, +g.max_players || 3)) }));
+    OFF = new Set(Array.isArray(c.off) ? c.off : []);
+    STATIONS.forEach((st, i) => { const o = fStation.options[i]; o.disabled = OFF.has(st.id); o.textContent = st.name + (OFF.has(st.id) ? ' (not available)' : ''); });
+    if (OFF.has(state.station)) { const ok = STATIONS.find(st => !OFF.has(st.id)); if (ok) { state.station = ok.id; state.start = firstFree(); } }
+    else if (state.start != null && !rangeFree()) state.start = firstFree();
+    renderShelf(); render();
+  }
   for (let h = OPEN; h < CLOSE; h++) fStart.add(new Option(hourLabel(h), h));
 
   function goToForm() { $('book-form').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); }
@@ -536,7 +588,7 @@ p { margin: 0; }
   fStart.addEventListener('change', () => { state.start = +fStart.value; render(); });
   fHours.addEventListener('change', () => { state.hours = +fHours.value; render(); });
   [fName, fPhone].forEach(el => el.addEventListener('input', updateLink));
-  fGame.addEventListener('change', render);   // GTA 6 changes the price
+  fGame.addEventListener('change', () => { $('f-game-note').hidden = true; render(); });   // a game can change the price and the players
 
   function message() {
     const l = dayLabel(state.date, DATES.indexOf(state.date)), st = station();
@@ -544,7 +596,7 @@ p { margin: 0; }
       `${st.name}${st.kind === 'ps5' ? `, ${state.players} player${state.players > 1 ? 's' : ''}` : ''}`,
       `${l.long}, ${hourLabel(state.start)} to ${hourLabel(state.start + state.hours)} (${state.hours} hr)`,
       `Total: ₹${rate() * state.hours} (₹${rate()}/hr)`];
-    if (fGame.value) lines.push(`Game: ${fGame.value}`);
+    if (game()) lines.push(`Game: ${game().name}`);
     lines.push(`Name: ${fName.value.trim()}`, `Mobile: ${fPhone.value.replace(/\D/g, '')}`);
     lines.push('', `Booking ID: ${bookingCode.toUpperCase()}`, `Pixel Den staff link: ${STAFF_URL}#${encodeBookingLink()}`);
     return lines.join('\n');
@@ -579,7 +631,7 @@ p { margin: 0; }
     const list = $('next-list'); list.replaceChildren();
     STATIONS.forEach(s => {
       const h = firstFree(day, s.id), li = document.createElement('li');
-      if (h == null) { li.innerHTML = `<a aria-disabled="true"><span class="next__name">${s.name}</span><span class="next__none">Full</span><span></span></a>`; }
+      if (h == null) { li.innerHTML = `<a aria-disabled="true"><span class="next__name">${s.name}</span><span class="next__none">${OFF.has(s.id) ? 'Not available' : 'Full'}</span><span></span></a>`; }
       else {
         const a = document.createElement('a'); a.href = '#book';
         a.innerHTML = `<span class="next__name">${s.name}<small>${s.kind === 'pc' ? '₹50 / hr' : 'from ₹50 / hr'}</small></span><span class="next__time">${hourLabel(h)}</span><span class="next__go">Book →</span>`;
@@ -592,20 +644,23 @@ p { margin: 0; }
 
   function render() {
     daysEl.querySelectorAll('.day').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.date === state.date)));
-    const st = station(), pc = st.kind === 'pc', solo = pc || fGame.value === 'GTA 6';   // the PC and GTA 6 are 1 player
-    if (solo) state.players = 1;
+    const st = station(), pc = st.kind === 'pc';
+    fillGameSelect();
+    const maxP = maxPlayers(), solo = maxP === 1;   // the PC and 1-player games
+    if (state.players > maxP) state.players = maxP;
+    [...fPlayers.options].forEach(o => { o.disabled = o.hidden = +o.value > maxP; });
     fStation.value = state.station; fPlayers.disabled = solo; fPlayers.value = state.players; fHours.value = state.hours;
     if (state.start != null && isPast(state.date, state.start)) state.start = firstFree();
     [...fStart.options].forEach(o => { o.hidden = isPast(state.date, +o.value); o.disabled = !free(state.date, state.station, +o.value); });
     if (state.start != null) fStart.value = state.start; else fStart.selectedIndex = -1;
     board.querySelectorAll('.slot').forEach(b => {
       const s = b.dataset.station, h = +b.dataset.hour;
-      let v = isPast(state.date, h) ? 'past' : taken.has(key(state.date, s, h)) ? 'taken' : 'free';
+      let v = isPast(state.date, h) ? 'past' : OFF.has(s) ? 'off' : taken.has(key(state.date, s, h)) ? 'taken' : 'free';
       if (v === 'free' && s === state.station && state.start != null && h >= state.start && h < state.start + state.hours) v = 'picked';
       b.dataset.state = v;
-      b.textContent = { free: 'Free', taken: 'Booked', past: 'Over', picked: 'Yours' }[v];
-      b.setAttribute('aria-label', `${STATIONS.find(x => x.id === s).name}, ${hourLabel(h)}, ${{ free: 'free', taken: 'booked', past: 'over', picked: 'your pick' }[v]}`);
-      b.disabled = !ownerMode && (v === 'taken' || v === 'past');
+      b.textContent = { free: 'Free', taken: 'Booked', past: 'Over', picked: 'Yours', off: 'N/A' }[v];
+      b.setAttribute('aria-label', `${STATIONS.find(x => x.id === s).name}, ${hourLabel(h)}, ${{ free: 'free', taken: 'booked', past: 'over', picked: 'your pick', off: 'not available today' }[v]}`);
+      b.disabled = !ownerMode && (v === 'taken' || v === 'past' || v === 'off');
     });
     const l = dayLabel(state.date, DATES.indexOf(state.date));
     $('b-station').textContent = pc ? st.name : `${st.name} · ${state.players} player${state.players > 1 ? 's' : ''}`;
@@ -628,9 +683,16 @@ p { margin: 0; }
       render();
     } catch { /* offline: the board shows every future hour as free */ }
   }
-  loadBusy();
-  setInterval(loadBusy, 60e3);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) loadBusy(); });
+  /* the game list and the stations out of order, as the owners set them in Den Control (den_catalog) */
+  async function loadCatalog() {
+    try {
+      const r = await fetch(`${SB_URL}/rest/v1/rpc/den_catalog`, { method: 'POST', headers: { apikey: SB_KEY, 'Content-Type': 'application/json' }, body: '{}' });
+      if (r.ok) applyCatalog(await r.json());
+    } catch { /* offline: the built-in game list stays */ }
+  }
+  loadCatalog(); loadBusy();
+  setInterval(() => { loadCatalog(); loadBusy(); }, 60e3);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { loadCatalog(); loadBusy(); } });
 
   /* phone bar: shows once the hero's button has scrolled away, hides over the booking section */
   const bar = $('bar'), heroBtn = document.querySelector('.hero .btn--primary'), bookSec = $('book');
@@ -641,7 +703,7 @@ p { margin: 0; }
 
   state.start = firstFree();
   if (state.start == null) { state.date = DATES[1]; state.start = firstFree(); }
-  render();
+  renderShelf(); render();
 })();
 </script>
 </body>
